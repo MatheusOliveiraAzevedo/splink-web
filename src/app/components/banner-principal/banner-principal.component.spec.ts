@@ -16,7 +16,8 @@ describe('BannerPrincipalComponent', () => {
     component = fixture.componentInstance;
   });
 
-  it('keeps only the internet banner until marketing supplies the artwork', () => {
+  it('keeps a single internet banner without rotation controls when artworks are removed', () => {
+    component.slides.splice(0, component.slides.length - 1);
     fixture.detectChanges();
     expect(component.slides.map(slide => slide.id)).toEqual(['internet']);
     expect(fixture.nativeElement.querySelector('.hero__title').textContent).toContain('rápida de verdade');
@@ -26,7 +27,8 @@ describe('BannerPrincipalComponent', () => {
 
   it('renders responsive artwork with its escaped, screen-reader-accessible transcription', () => {
     const description = 'Arte de teste: Tramandaí, <nota confirmada>; Imbé, <nota confirmada>. Data de conferência.';
-    component.slides.unshift({ id: 'google-ratings', artwork: {
+    component.slides.splice(0, component.slides.length - 1, { id: 'tramandai', artwork: {
+      id: 'tramandai',
       desktop: 'assets/banner/test-desktop.webp', tablet: 'assets/banner/test-tablet.webp',
       mobile: 'assets/banner/test-mobile.webp', description,
     } });

@@ -1,10 +1,11 @@
 import { AfterViewInit, Component, DestroyRef, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { Carousel, CarouselModule } from 'primeng/carousel';
 import { CarouselTouchDirectionDirective } from '../carousel-plans/carousel-touch-direction.directive';
-import { GoogleRatingsArtwork, googleRatingsArtwork } from './google-ratings-artwork';
+import { GoogleRatingsArtwork, googleRatingsArtworks } from './google-ratings-artwork';
+import { GeneralUtils } from '../../shared/generalutils';
 
 type HeroSlide =
-  | { id: 'google-ratings'; artwork: GoogleRatingsArtwork }
+  | { id: GoogleRatingsArtwork['id']; artwork: GoogleRatingsArtwork }
   | { id: 'internet'; image: string; width: number; height: number; alt: string };
 
 @Component({
@@ -14,11 +15,13 @@ type HeroSlide =
 export class BannerPrincipalComponent implements OnInit, AfterViewInit {
   @ViewChild(Carousel) carousel!: Carousel;
   readonly slides: HeroSlide[] = [
-    ...(googleRatingsArtwork ? [{ id: 'google-ratings' as const, artwork: googleRatingsArtwork }] : []),
+    ...googleRatingsArtworks.map(artwork => ({ id: artwork.id, artwork })),
     { id: 'internet', image: 'assets/banner/familia-aberta', width: 1512, height: 1040,
       alt: 'Família sorrindo e usando celulares, tablet e notebook conectados à internet' },
   ];
   page = 0;
+  readonly generalUtils = new GeneralUtils();
+  readonly whatsappUrl = this.generalUtils.criarLinkWhatsApp({ position: 'hero' });
   readonly playing = signal(false);
   private readonly destroyRef = inject(DestroyRef);
 

@@ -1,4 +1,4 @@
-<section class="hero" [attr.aria-roledescription]="slides.length > 1 ? 'carrossel' : null" aria-label="Destaques da SP-Link"
+<section class="hero" [class.hero--artwork]="slides[page].id !== 'internet'" [style.--hero-indicator-count]="slides.length" [attr.aria-roledescription]="slides.length > 1 ? 'carrossel' : null" aria-label="Destaques da SP-Link"
   (mouseenter)="pauseOnHover()" (focusin)="focus($event)">
   <h1 class="visually-hidden">SP-Link: internet fibra óptica em Tramandaí e Imbé</h1>
   <p-carousel #carousel class="hero__panels" appCarouselTouchDirection [value]="slides" [numVisible]="1" [numScroll]="1"
@@ -7,18 +7,23 @@
     [prevButtonProps]="{ ariaLabel: 'Destaque anterior' }" [nextButtonProps]="{ ariaLabel: 'Próximo destaque' }"
     (onPage)="page = $event.page ?? 0">
     <ng-template #item let-slide>
-      <div class="hero__slide" [class.hero__slide--artwork]="slide.id === 'google-ratings'" [attr.data-slide]="slide.id"
+      <div class="hero__slide" [class.hero__slide--artwork]="slide.id !== 'internet'" [attr.data-slide]="slide.id"
         [attr.inert]="slides[page].id !== slide.id ? '' : null">
-        @if (slide.id === 'google-ratings') {
+        @if (slide.artwork; as artwork) {
           <figure class="hero__artwork">
+            <a class="hero__artwork-link" [href]="whatsappUrl" target="_blank" rel="noopener noreferrer"
+              [attr.aria-label]="'Falar com a SP-Link de ' + (artwork.id === 'tramandai' ? 'Tramandaí' : 'Imbé') + ' pelo WhatsApp (abre em nova aba)'"
+              (click)="generalUtils.registrarCliqueWhatsApp({ position: 'hero' })">
             <picture>
-              <source media="(max-width: 575px)" [srcset]="slide.artwork.mobile" width="1080" height="1440">
-              @if (slide.artwork.tablet) {
-                <source media="(max-width: 991px)" [srcset]="slide.artwork.tablet" width="1440" height="1080">
+              <source media="(max-width: 575px)" [srcset]="artwork.mobile" width="1080" height="1440">
+              @if (artwork.tablet) {
+                <source media="(max-width: 991px)" [srcset]="artwork.tablet" width="1440" height="1080">
               }
-              <img [src]="slide.artwork.desktop" alt="" width="1920" height="1080" fetchpriority="high" decoding="async">
+              <img [src]="artwork.desktop" alt="" width="1920" height="1080"
+                [attr.fetchpriority]="slides[0].id === slide.id ? 'high' : 'auto'" [attr.loading]="slides[0].id === slide.id ? 'eager' : 'lazy'" decoding="async">
             </picture>
-            <figcaption class="visually-hidden">{{ slide.artwork.description }}</figcaption>
+            </a>
+            <figcaption class="visually-hidden">{{ artwork.description }}</figcaption>
           </figure>
         } @else {
           <div class="hero__layout">

@@ -1,6 +1,6 @@
 # Banner principal e arte estática de avaliações
 
-## Estado atual — 11/11/2026
+## Estado atual — 27/11/2026
 
 A integração com Google Places foi retirada da página inicial e do banner.
 O componente de comentários não é mais importado/renderizado na home. O serviço
@@ -9,9 +9,16 @@ Não há busca de configuração, carregamento do SDK, consultas de nota/coment�
 ou preconnects para Places. `public/google-places.json` foi removido.
 O mapa de cobertura incorporado via My Maps continua separado dessa integração.
 
-Até o marketing entregar a arte e os dados reais, aparece somente o banner de
-internet, com foto, consulta de cobertura e acesso aos planos. Com um único slide,
-não há setas, indicadores, autoplay ou botão de pausa.
+O carrossel agora exibe três slides: **Tramandaí**, **Imbé** e **Internet**.
+As seis artes entregues em 27/11/2026 foram convertidas para WebP em qualidade 90,
+sem recorte ou alteração da composição, com versões desktop, tablet e celular.
+As duas artes informam nota **4.8**, com a chamada “a melhor avaliada” e o WhatsApp
+(51) 99532-0037. As legendas reproduzem esse conteúdo fornecido pelo marketing.
+A área inteira de cada arte é um link para o WhatsApp (51) 99532-0037, em nova aba,
+com rótulo acessível por unidade e registro do clique na posição `hero` pelo
+mesmo `GeneralUtils` dos outros contatos do site. Os controles não fazem parte do link.
+Não foi acrescentada quantidade de avaliações nem data de consulta, pois não constam
+nas artes. A data da entrega dos arquivos não é uma data de verificação da nota.
 
 ## Briefing para o marketing
 
@@ -29,9 +36,11 @@ pontuações; não é apenas uma imagem para os antigos cartões.
 - Entregar PNG/JPG em alta qualidade e, se possível, o editável. Exportaremos os
   arquivos finais otimizados em WebP/AVIF, mantendo a legibilidade das notas.
 - Manter textos e logos com margem de segurança de cerca de 10% das bordas.
-- O site usa `object-fit: contain`, sem cortar notas, textos ou logos. Dependendo
-  da tela, pode haver margens na cor de fundo do banner. Os controles ficam em
-  uma área reservada abaixo da imagem, sem gradiente sobre a arte.
+- As artes preenchem toda a largura do banner com `object-fit: cover`. A altura
+  da área de imagem acompanha a versão selecionada (16:9, 4:3 ou 3:4), evitando
+  margens e recortes dos textos. Os controles ficam em uma linha abaixo da arte,
+  sem cobrir o telefone. O slide Internet mantém sua altura e apresentação próprias;
+  a altura da seção pode mudar ao alternar entre as artes e esse slide.
 - Entregar junto a transcrição de **todo o texto** aprovado da arte: chamadas,
   nomes das unidades, nota de cada unidade na escala de 5, quantidade de avaliações
   se constar e data de conferência. Não somar nem tirar média entre unidades.
@@ -39,32 +48,25 @@ pontuações; não é apenas uma imagem para os antigos cartões.
   Alterações futuras devem atualizar imagem e transcrição juntas.
 - Não afirmar liderança de mercado (ex.: “mais bem avaliada”) sem comprovação.
 
-## Como inserir a arte quando chegar
+## Configuração das artes
 
-Copiar os arquivos otimizados para `src/assets/banner/` e substituir o `null`
-em `src/app/components/banner-principal/google-ratings-artwork.ts` por um objeto
-com estes campos:
+As duas unidades são configuradas na lista `googleRatingsArtworks` em
+`src/app/components/banner-principal/google-ratings-artwork.ts`. Cada item define
+`id`, `desktop`, `tablet`, `mobile` e `description` (transcrição acessível).
+Os arquivos publicados são `src/assets/banner/avaliacoes-{tramandai,imbe}-{desktop,tablet,mobile}.webp`.
+A transcrição considera a marca, a chamada principal, a pontuação, a cidade e o
+WhatsApp; textos incidentais dentro das fotos das fachadas não são uma oferta do banner.
 
-```ts
-{
-  desktop: 'assets/banner/avaliacoes-desktop.webp',
-  tablet: 'assets/banner/avaliacoes-tablet.webp', // Opcional.
-  mobile: 'assets/banner/avaliacoes-mobile.webp',
-  description: 'TRANSCRIÇÃO REAL E COMPLETA DA ARTE, COM A DATA DE CONFERÊNCIA',
-}
-```
+O preload em `src/index.html` antecipa somente a variante de Tramandaí adequada
+à tela. A primeira arte tem prioridade alta; os demais slides têm carga lazy.
+Ao mudar a primeira arte, atualizar o preload junto. A posição dos controles se
+adapta à quantidade de slides, mantendo os alvos de 44 px separados no celular.
 
-O valor de `description` acima é apenas um marcador de documentação. Só publicar
-com texto aprovado e dados confirmados. Não há arquivos de arte fictícios no site.
-Se `tablet` for omitido, telas de tablet usam a imagem desktop.
-Ao habilitar o slide, atualizar também o preload em `src/index.html` para a nova
-primeira imagem, incluindo sua seleção responsiva, em vez de antecipar a foto de internet.
-
-O novo slide entra antes de Internet. O `p-carousel` do PrimeNG reativa as setas,
-indicadores, navegação circular e autoplay a cada 8 segundos quando há dois slides.
-Foco, mouse sobre o banner, aba oculta e preferência por movimento reduzido pausam
-a rotação. A diretiva de toque preserva a rolagem vertical. Imagens e conteúdo
-permanecem dentro do slide; slides inativos ficam `inert`.
+O `p-carousel` do PrimeNG controla setas, indicadores, navegação circular e autoplay
+a cada 8 segundos. Foco, mouse sobre o banner, aba oculta e preferência por movimento
+reduzido pausam a rotação. A diretiva de toque preserva a rolagem vertical. Slides
+inativos ficam `inert`. Se as artes forem removidas da lista, o banner Internet
+continua disponível sozinho, sem controles de rotação.
 
 ## Texto acessível e indexação
 
@@ -93,7 +95,7 @@ node tools/performance/hero-carousel.mjs /tmp/splink-hero-carousel
 
 O teste `google-reviews.mjs` agora verifica a **ausência** da integração em quatro
 larguras, inclusive após rolar a página. Não permite chamadas externas reais.
-O teste do banner verifica a apresentação provisória com um slide; atualizar o
-cenário para a arte final quando ela for fornecida. O teste unitário do banner
-exercita também a inserção de uma arte simulada com transcrição acessível e
-seleção de imagem para desktop/tablet/celular.
+O teste do banner verifica os três slides, as duas transcrições, a seleção de
+imagens e preload por dispositivo, controles sem sobreposição e preenchimento
+com as proporções originais das artes, sem recortar textos.
+O teste unitário cobre a transcrição escapada e o modo de um único slide.
