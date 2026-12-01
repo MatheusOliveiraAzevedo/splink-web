@@ -1,0 +1,20 @@
+<a class="phone-banner" [href]="whatsappUrl" target="_blank" rel="noopener noreferrer"
+  aria-label="Conhecer a telefonia móvel da SP-Link pelo WhatsApp (abre em nova aba)"
+  (click)="generalUtils.registrarCliqueWhatsApp({ position: 'hero' })">
+  <picture>
+    <source media="(max-width: 575px)" srcset="assets/banner/telefonia-mobile.webp" width="1080" height="1440">
+    <source media="(max-width: 991px)" srcset="assets/banner/telefonia-tablet.webp" width="1440" height="1080">
+    <img src="assets/banner/telefonia-desktop.webp" alt="SP-Link Telecom, nota 4.8 no Google."
+      width="1920" height="1080" loading="lazy" decoding="async">
+  </picture>
+  <div class="phone-banner__copy">
+    <h2>
+      <span>A internet <strong>mais</strong></span>
+      <strong>bem avaliada</strong>
+      <span>da cidade</span>
+      <span>agora também</span>
+      <span>no teu <strong class="phone-banner__accent">celular</strong>!</span>
+    </h2>
+    <span class="phone-banner__cta">Vem pra SP-Link!</span>
+  </div>
+</a>

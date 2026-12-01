@@ -1,6 +1,6 @@
 # Banner principal e arte estática de avaliações
 
-## Estado atual — 27/11/2026
+## Estado atual — 01/12/2026
 
 A integração com Google Places foi retirada da página inicial e do banner.
 O componente de comentários não é mais importado/renderizado na home. O serviço
@@ -9,7 +9,7 @@ Não há busca de configuração, carregamento do SDK, consultas de nota/coment�
 ou preconnects para Places. `public/google-places.json` foi removido.
 O mapa de cobertura incorporado via My Maps continua separado dessa integração.
 
-O carrossel agora exibe três slides: **Tramandaí**, **Imbé** e **Internet**.
+O carrossel agora exibe quatro slides: **Tramandaí**, **Imbé**, **Telefonia** e **Internet**.
 As seis artes entregues em 27/11/2026 foram convertidas para WebP em qualidade 90,
 sem recorte ou alteração da composição, com versões desktop, tablet e celular.
 As duas artes informam nota **4.8**, com a chamada “a melhor avaliada” e o WhatsApp
@@ -63,10 +63,30 @@ Ao mudar a primeira arte, atualizar o preload junto. A posição dos controles s
 adapta à quantidade de slides, mantendo os alvos de 44 px separados no celular.
 
 O `p-carousel` do PrimeNG controla setas, indicadores, navegação circular e autoplay
-a cada 8 segundos. Foco, mouse sobre o banner, aba oculta e preferência por movimento
-reduzido pausam a rotação. A diretiva de toque preserva a rolagem vertical. Slides
+ativo por padrão, a cada 8 segundos. Mouse sobre o banner e navegação manual não
+desativam a rotação. Foco por teclado e aba oculta pausam temporariamente; a troca
+automática é retomada ao sair do foco ou retornar à aba. O botão de pausa mantém a
+escolha do visitante até clicar em Iniciar. A preferência por movimento reduzido
+inicia o carrossel pausado, com opção de iniciar manualmente.
+A diretiva de toque preserva a rolagem vertical. Slides
 inativos ficam `inert`. Se as artes forem removidas da lista, o banner Internet
-continua disponível sozinho, sem controles de rotação.
+continua disponível. Se restar apenas o slide Internet, os controles de rotação são ocultados.
+
+## Campanha de telefonia
+
+`telefonia-banner.component.*` insere as três imagens recebidas em 01/12/2026,
+otimizadas em WebP, com a mesma seleção de tamanho e preenchimento dos outros
+slides de arte. O texto é HTML visível, selecionável e acessível sobre a imagem,
+transcrito de `A3_SP Link OK.pdf`:
+
+> A internet mais bem avaliada da cidade agora também no teu celular!
+>
+> Vem pra SP-Link!
+
+A tipografia destaca “mais bem avaliada” e “celular”, como no PDF. O texto ocupa
+a área livre à esquerda e se adapta a desktop, tablet e celular. A área inteira
+do slide abre o WhatsApp com uma mensagem de interesse em telefonia móvel e
+origem `hero`. Não são acrescentados planos, preços ou condições ausentes no PDF.
 
 ## Texto acessível e indexação
 
@@ -95,7 +115,8 @@ node tools/performance/hero-carousel.mjs /tmp/splink-hero-carousel
 
 O teste `google-reviews.mjs` agora verifica a **ausência** da integração em quatro
 larguras, inclusive após rolar a página. Não permite chamadas externas reais.
-O teste do banner verifica os três slides, as duas transcrições, a seleção de
+O teste do banner verifica os quatro slides, as duas transcrições e o texto visível
+do PDF na campanha de telefonia, a seleção de
 imagens e preload por dispositivo, controles sem sobreposição e preenchimento
 com as proporções originais das artes, sem recortar textos.
 O teste unitário cobre a transcrição escapada e o modo de um único slide.
