@@ -59,9 +59,44 @@ describe('CarouselPlansComponent', () => {
     component.goToWhatsApp(component.plans[2]);
     expect(decodeURIComponent(open.calls.mostRecent().args[0] as string)).toContain('500 Mega');
     expect(component.generalUtils.registrarCliqueWhatsApp).toHaveBeenCalledWith({ position: 'plans', plan: { id: '500-streaming', name: '500 Mega (Streaming — WatchTV)' } });
-    component.selectedOption = 'ia';
+    component.selectedOptions['500'] = 'ia';
     component.goToWhatsApp(component.plans[2]);
     expect(decodeURIComponent(open.calls.mostRecent().args[0] as string)).toContain('HUB de 6 IAs');
     expect(component.generalUtils.registrarCliqueWhatsApp).toHaveBeenCalledWith({ position: 'plans', plan: { id: '500-ia', name: '500 Mega (IA — HUB de 6 IAs)' } });
+  });
+
+  it('renders the additional 500 Mega mobile bundle with its price and included services', () => {
+    const card = fixture.nativeElement.querySelector('[data-plan-id="500-telefonia"]');
+    expect(card.getAttribute('aria-label')).toBe('500 Mega + Telefonia');
+    for (const text of ['500', '177,40', '6 IAs', 'WatchTV', '15 GB', 'Ligações ilimitadas', 'WhatsApp livre', 'Google Maps livre', 'Waze livre']) {
+      expect(card.textContent).toContain(text);
+    }
+    const products = JSON.parse(document.getElementById('plans-structured-data')!.textContent!)['@graph'];
+    expect(products.find((product: { name: string }) => product.name === '500 Mega + Telefonia – SP-Link').offers.price).toBe('177.40');
+  });
+
+  it('keeps both 500 Mega choices independent and identifies the mobile bundle in WhatsApp', () => {
+    const open = spyOn(window, 'open');
+    spyOn(component.generalUtils, 'registrarCliqueWhatsApp');
+    const baseSelect: HTMLSelectElement = fixture.nativeElement.querySelector('#plan-option-500');
+    const mobileSelect: HTMLSelectElement = fixture.nativeElement.querySelector('#plan-option-500-telefonia');
+    const choose = (select: HTMLSelectElement, value: string) => {
+      select.value = value;
+      select.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+    };
+    choose(baseSelect, 'ia');
+    expect(mobileSelect.value).toBe('streaming');
+    const mobile = component.plans.find(plan => plan.id === '500-telefonia')!;
+    component.goToWhatsApp(mobile);
+    expect(decodeURIComponent(open.calls.mostRecent().args[0] as string)).toContain('500 Mega + Telefonia (Streaming — WatchTV)');
+    expect(component.generalUtils.registrarCliqueWhatsApp).toHaveBeenCalledWith({ position: 'plans', plan: { id: '500-telefonia-streaming', name: '500 Mega + Telefonia (Streaming — WatchTV)' } });
+
+    choose(mobileSelect, 'ia');
+    choose(baseSelect, 'streaming');
+    expect(mobileSelect.value).toBe('ia');
+    component.goToWhatsApp(mobile);
+    expect(decodeURIComponent(open.calls.mostRecent().args[0] as string)).toContain('500 Mega + Telefonia (IA — HUB de 6 IAs)');
+    expect(component.generalUtils.registrarCliqueWhatsApp).toHaveBeenCalledWith({ position: 'plans', plan: { id: '500-telefonia-ia', name: '500 Mega + Telefonia (IA — HUB de 6 IAs)' } });
   });
 });

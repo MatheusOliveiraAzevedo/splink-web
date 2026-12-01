@@ -16,13 +16,24 @@ Arquivo: `src/app/shared/model/plans.ts`.
 - `highlight: true` e `badge`: destaque visual; mantenha o 500 Mega destacado,
   a menos que o marketing aprove uma mudança.
 - `includedInAllPlans`: equipamento, instalação, fidelidade e suporte dos planos residenciais.
-  Os benefícios de cada oferta ficam em `plans[].benefits`. O 500 Mbps usa `options`
-  para a escolha exclusiva entre WatchTV e HUB de 5 IAs; o 170 Mbps não inclui SVA.
+  Os benefícios de cada oferta ficam em `plans[].benefits`. Os dois planos de 500 Mbps usam `options`
+  para a escolha exclusiva entre WatchTV e HUB de 6 IAs; o 170 Mbps não inclui SVA.
   O card de planos personalizados tem descrição própria e preço `null` (sob consulta).
 
 Exemplo de alteração isolada: mudar `price: 119.9` para o novo valor aprovado no
 objeto `id: '500'`. O card e o JSON-LD serão atualizados juntos. Não refaça artes.
 Revise também as mensagens de WhatsApp se mudar o nome do plano.
+
+Em 01/12/2026 foi adicionado o plano `500-telefonia`, **500 Mega + Telefonia**,
+por **R$ 177,40/mês**, ao lado do 500 Mega de R$ 119,90. Inclui escolha entre
+licença do HUB de 6 IAs e WatchTV, 15 GB de dados móveis, ligações ilimitadas,
+WhatsApp, Google Maps e Waze livres. Mantém as velocidades do 500 Mega existente
+(500 Mbps de download e 250 Mbps de upload). Cada card guarda sua própria escolha
+de benefício em `selectedOptions[plan.id]`. A contratação identifica
+`500-telefonia-streaming` ou `500-telefonia-ia` no rastreamento e inclui o nome
+do pacote e o benefício escolhido na mensagem de WhatsApp.
+
+Validação focada: `node tools/performance/plans.mjs /tmp/splink-plans`.
 
 **Antes da publicação:** confirmar uploads, fidelidade, comodato e o pacote exato
 incluído no Watch TV. Esses dados continuam provisórios por orientação do responsável.

@@ -67,6 +67,28 @@ export const plans: Plan[] = [
     type: 'residential',
   },
   {
+    id: '500-telefonia',
+    name: '500 Mega + Telefonia',
+    download: 500,
+    upload: 250,
+    price: 177.4,
+    badge: 'Internet + Telefonia',
+    description: 'Internet residencial com telefonia móvel no mesmo plano.',
+    benefits: [
+      'Licença do HUB de 6 IAs ou WatchTV à sua escolha',
+      '15 GB de dados em telefonia móvel',
+      'Ligações ilimitadas',
+      'WhatsApp livre',
+      'Google Maps livre',
+      'Waze livre',
+    ],
+    options: [
+      { id: 'streaming', label: 'Streaming — WatchTV' },
+      { id: 'ia', label: 'IA — HUB de 6 IAs' },
+    ],
+    type: 'residential',
+  },
+  {
     id: '750',
     name: '750 Mega',
     download: 750,

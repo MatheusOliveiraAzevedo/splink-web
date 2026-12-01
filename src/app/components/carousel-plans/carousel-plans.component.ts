@@ -17,7 +17,7 @@ export class CarouselPlansComponent implements OnInit, OnDestroy {
   @HostBinding('class') class = 'd-flex flex-column align-items-center py-6'
   plans = plans;
   included = includedInAllPlans;
-  selectedOption = 'streaming';
+  selectedOptions: Record<string, string> = {};
   generalUtils = new GeneralUtils;
   responsiveOptions = configurationCarrousel;
 
@@ -56,7 +56,8 @@ export class CarouselPlansComponent implements OnInit, OnDestroy {
   }
 
   goToWhatsApp(plan: Plan) {
-    const option = plan.options?.find(option => option.id === this.selectedOption);
+    const selectedOption = this.selectedOptions[plan.id] ?? plan.options?.[0]?.id;
+    const option = plan.options?.find(option => option.id === selectedOption);
     const chosenPlan = option ? { id: `${plan.id}-${option.id}`, name: `${plan.name} (${option.label})` } : plan;
     this.generalUtils.abrirWhatsApp({ position: 'plans', plan: chosenPlan });
   }

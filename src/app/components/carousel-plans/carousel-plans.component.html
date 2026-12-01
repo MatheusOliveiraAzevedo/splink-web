@@ -10,7 +10,7 @@
         <ng-template let-item #item>
             <div class="plan-slide">
                 @if (item.type === 'residential') {
-                    <article class="plan-card d-flex flex-column h-100" [class.plan-card--highlight]="item.highlight">
+                    <article class="plan-card d-flex flex-column h-100" [class.plan-card--highlight]="item.highlight" [attr.data-plan-id]="item.id" [attr.aria-label]="item.name">
                         @if (item.badge) {
                             <span class="plan-badge">{{ item.badge }}</span>
                         }
@@ -50,8 +50,8 @@
 
                         @if (item.options?.length) {
                             <label class="mb-2" [for]="'plan-option-' + item.id">Escolha seu benefício incluso</label>
-                            <select class="form-select mb-3" [id]="'plan-option-' + item.id" [value]="selectedOption"
-                                (change)="selectedOption = $any($event.target).value">
+                            <select class="form-select mb-3" [id]="'plan-option-' + item.id" [value]="selectedOptions[item.id] || item.options[0].id"
+                                (change)="selectedOptions[item.id] = $any($event.target).value">
                                 @for (option of item.options; track option.id) {
                                     <option [value]="option.id">{{ option.label }}</option>
                                 }
