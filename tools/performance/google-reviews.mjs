@@ -30,9 +30,8 @@ try {
       return url.origin === server.url || url.protocol === 'data:' ? request.continue() : request.abort();
     });
     await page.goto(server.url, { waitUntil: 'networkidle0' });
-    for (const selector of ['#whoWeAre', '#workUs', 'app-footer', '.hero']) {
+    for (const selector of ['#whoWeAre', 'app-footer', '.hero']) {
       await page.$eval(selector, element => element.scrollIntoView({ behavior: 'instant' }));
-      if (selector === '#workUs') await page.waitForSelector('app-work-with-us .work-form');
     }
     assert.equal(await page.$('app-google-reviews'), null, 'Retired review component rendered');
     assert.equal(await page.$('#reviews'), null, 'Stale review anchor remains');

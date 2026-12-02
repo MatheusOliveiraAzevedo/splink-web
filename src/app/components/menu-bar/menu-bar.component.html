@@ -22,7 +22,13 @@
                                   </button>
                                   <ul class="dropdown-menu dropdown-menu-end">
                                     @for (menuSub of menu.submenu; track $index) {
-                                        <li><button type="button" class="dropdown-item" (click)="scrollTo(menuSub.scrollTo)" data-bs-dismiss="offcanvas">{{menuSub.label}}</button></li>
+                                        <li>
+                                            @if (menuSub.url) {
+                                                <a class="dropdown-item" [href]="menuSub.url">{{menuSub.label}}</a>
+                                            } @else {
+                                                <button type="button" class="dropdown-item" (click)="scrollTo(menuSub.scrollTo)" data-bs-dismiss="offcanvas">{{menuSub.label}}</button>
+                                            }
+                                        </li>
                                     }
                                   </ul>
                             } @else {

@@ -28,9 +28,8 @@ try {
     await page.reload({ waitUntil: 'networkidle0' });
     assert.equal(await page.$eval('html', el => el.dataset.bsTheme), 'dark');
     assert.equal(await page.$eval('.theme-toggle', el => el.getAttribute('aria-label')), 'Ativar modo claro');
-    for (const selector of ['.hero', '#plans', '#coverage', '#whoWeAre', '#workUs', 'app-footer']) {
+    for (const selector of ['.hero', '#plans', '#coverage', '#whoWeAre', 'app-footer']) {
       await page.$eval(selector, el => el.scrollIntoView({ behavior: 'instant' }));
-      if (selector === '#workUs') await page.waitForSelector('app-work-with-us .work-form');
       await page.evaluate(() => document.fonts.ready);
       await (await page.$(selector)).screenshot({ path: `${output}/dark-${width}-${selector.replace(/[^a-zA-Z]/g, '')}.png` });
     }
@@ -38,7 +37,6 @@ try {
     const colors = await page.evaluate(() => Object.fromEntries([
       'body', '.plan-card--highlight', '.plan-card--highlight .plan-price__value',
       '.plan-speeds dd', '.coverage-form', '.coverage-form h3', '.form-control',
-      'app-work-with-us .work-form',
     ].map(selector => {
       const css = getComputedStyle(document.querySelector(selector));
       return [selector, { color: css.color, background: css.backgroundColor }];
@@ -53,6 +51,14 @@ try {
       await page.screenshot({ path: `${output}/dark-${width}-menu.png` });
       await page.click('.offcanvas .btn-close');
     }
+    await page.goto(server.url + '/trabalhe-conosco', { waitUntil: 'networkidle0' });
+    await page.waitForSelector('app-work-with-us .work-form');
+    await (await page.$('#workUs')).screenshot({ path: `${output}/dark-${width}-workUs.png` });
+    colors['app-work-with-us .work-form'] = await page.$eval('.work-form', el => {
+      const css = getComputedStyle(el);
+      return { color: css.color, background: css.backgroundColor };
+    });
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Recruitment page horizontal overflow');
     await page.goto(server.url + '/politica-de-privacidade', { waitUntil: 'networkidle0' });
     assert.equal(await page.$eval('html', el => el.dataset.bsTheme), 'dark');
     await page.click('.theme-toggle');

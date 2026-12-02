@@ -57,7 +57,7 @@ html[data-bs-theme='dark'] {
   app-carousel-plans :is(.plan-name, .plan-price, .plan-speed, .plan-price__value, .plan-speeds dd, .plan-conditions__title, .plan-benefits i, .plan-speeds i, .plan-conditions i),
   app-who-we-are :is(h2, .about-eyebrow, .about-lead, .about-values li),
   app-coverage-area :is(h3, summary, .coverage-form a),
-  app-work-with-us :is(h3, .work-form a),
+  app-work-with-us :is(h2, .work-form a),
   app-google-reviews :is(h2, h3, a, .eyebrow, .rating-value, .star, .review-rating),
   app-banner-principal :is(.hero__rating-score strong, .hero__rating-star),
   app-banner-principal .hero__rating-card a { color: var(--theme-accent) !important; }

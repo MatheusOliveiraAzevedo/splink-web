@@ -158,7 +158,7 @@ try {
       await page.$eval('app-who-we-are', el => el.scrollIntoView({ block: 'start' }));
       await pause(600);
       await (await page.$('app-who-we-are')).screenshot({ path: resolve(output, `${label}-${width}-about.png`) });
-      await page.$eval('#workUs', el => el.scrollIntoView({ block: 'start' }));
+      await page.goto(server.url + '/trabalhe-conosco', { waitUntil: 'networkidle0' });
       await page.waitForSelector('#nome', { visible: true });
       await pause(600);
       await (await page.$('app-work-with-us')).screenshot({ path: resolve(output, `${label}-${width}-work-form.png`) });

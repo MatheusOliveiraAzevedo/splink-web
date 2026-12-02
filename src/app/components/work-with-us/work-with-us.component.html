@@ -1,11 +1,11 @@
-<section class="container-max px-3 px-sm-5 py-6" aria-labelledby="work-title">
+<main id="workUs" class="container-max px-3 px-sm-5 py-6" aria-labelledby="work-title">
     <header class="work-header">
-        <h2 id="work-title">Trabalhe conosco</h2>
+        <h1 id="work-title">Trabalhe conosco</h1>
         <p class="brand-subtitle">Envie seu currículo para fazer parte da equipe SP-Link.</p>
     </header>
 
     <form class="work-form" [formGroup]="formWork" (ngSubmit)="send()" aria-labelledby="work-form-title" novalidate>
-        <h3 id="work-form-title">Envie seu currículo</h3>
+        <h2 id="work-form-title" class="fs-3">Envie seu currículo</h2>
         <p>Preencha seus dados e anexe seu currículo. Campos com * são obrigatórios.</p>
         <div class="work-fields">
             <div class="field">
@@ -51,4 +51,4 @@
         </button>
         <p-toast [breakpoints]="{ '767px': { width: '90%', right: '0'} }" position="bottom-center" key="br" />
     </form>
-</section>
+</main>

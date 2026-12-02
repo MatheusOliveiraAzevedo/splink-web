@@ -8,6 +8,11 @@ export const routes: Routes = [
       data: {title: 'SP-Link Internet Fibra Óptica', description: 'Internet fibra óptica residencial e empresarial com Wi-Fi 6, atendimento rápido e a melhor avaliação de Tramandaí e Imbé. 4.8 estrelas em Tramandaí e 5.0 em Imbé.'}
     },
     {
+      path: 'trabalhe-conosco',
+      loadComponent: () => import('./components/work-with-us/work-with-us.component').then(m => m.WorkWithUsComponent),
+      data: {title: 'SP-Link - Trabalhe conosco', description: 'Envie seu currículo para fazer parte da equipe SP-Link.'}
+    },
+    {
       path: 'politica-de-privacidade',
       loadComponent: () => import('./pages/privacy-policy/privacy-policy.component').then(m => m.PrivacyPolicyComponent),
       data: {title: 'SP-Link - Politica de privacidade'}

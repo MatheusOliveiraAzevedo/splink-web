@@ -52,8 +52,8 @@ export const links = {
         },
         {
           label: 'Trabalhe conosco',
-          url: null,
-          scrollTo: 'workUs'
+          url: '/trabalhe-conosco',
+          scrollTo: null
         },
       ]
     },

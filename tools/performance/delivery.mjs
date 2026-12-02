@@ -125,11 +125,17 @@ try {
     if (item.url) check(`Menu ${item.label}`, (await page.evaluate(() => window.__opened.at(-1))) === item.url);
     else check(`Menu ${item.label}`, await page.$eval(`#${item.scrollTo}`, el => Math.abs(el.getBoundingClientRect().top) < 160));
   }
-  for (const [i,id] of ['whoWeAre','workUs'].entries()) {
+  for (const [i,id] of ['whoWeAre'].entries()) {
     await page.$$eval('app-menu-bar .dropdown-item', (els,i) => els[i].click(), i); await pause(800);
     check(`Submenu ${id}`, await page.$eval(`#${id}`, el => Math.abs(el.getBoundingClientRect().top) < 160));
     await page.$$eval('app-footer nav > ul:first-child app-buttom-footer', (els,i) => els[i].click(), i); await pause(800);
     check(`Footer ${id}`, await page.$eval(`#${id}`, el => Math.abs(el.getBoundingClientRect().top) < 160));
+  }
+  for (const selector of ['app-menu-bar a[href="/trabalhe-conosco"]', 'app-footer a[href="/trabalhe-conosco"]']) {
+    await page.goto(server.url, { waitUntil: 'networkidle0' });
+    check('Recruitment form removed from home', await page.$('#workUs') === null);
+    await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), click(selector)]);
+    check(`Recruitment link ${selector}`, new URL(page.url()).pathname === '/trabalhe-conosco');
   }
   await page.$eval('#workUs', el => el.scrollIntoView()); await page.waitForSelector('#nome');
   const clearToast = async () => { for (const el of await page.$$('.p-toast-close-button')) await el.click(); await pause(400); };
@@ -155,6 +161,7 @@ try {
     const passed = apiCalls === calls + 1 && emitted === (success ? 1 : 0) && text.includes(success ? 'Enviado com sucesso' : 'Envio não confirmado');
     report.forms.push({ mode, mocked:true, apiCalls:apiCalls-calls, submittedEvents:emitted, text, passed }); check(`Recruitment response ${mode}`,passed); await clearToast();
   }
+  await page.goto(server.url, { waitUntil: 'networkidle0' });
   const schema = await page.$eval('#plans-structured-data', el => JSON.parse(el.textContent));
   for (const plan of plans) { const product = schema['@graph'].find(p => p.name === `${plan.name} – SP-Link`); check(`Schema price ${plan.name}`, plan.price === null ? !product.offers : product.offers.price === plan.price.toFixed(2)); }
   const business = await page.$$eval('script[type="application/ld+json"]', els => els.map(el => JSON.parse(el.textContent)).find(x => x['@type'] === 'InternetServiceProvider'));
