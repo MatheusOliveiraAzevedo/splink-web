@@ -106,44 +106,80 @@ describe('CarouselPlansComponent', () => {
     expect(component.totalPrice(component.plans[3])).toBe(235);
   });
 
-  it('shows mobile allowances without prices and includes the selected configuration in WhatsApp', () => {
+  it('combines allowances within the line limit and updates the card and WhatsApp', () => {
     const open = spyOn(window, 'open');
-    const select = (id: string, value: string) => {
-      const input: HTMLSelectElement = fixture.nativeElement.querySelector('#' + id);
-      input.value = value;
-      input.dispatchEvent(new Event('change'));
+    const input = (id: string, value: string) => {
+      const element: HTMLInputElement = fixture.nativeElement.querySelector('#' + id);
+      element.value = value;
+      element.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      return element;
+    };
+    const selectPortability = (value: string) => {
+      const element: HTMLSelectElement = fixture.nativeElement.querySelector('#portability-500');
+      element.value = value;
+      element.dispatchEvent(new Event('change'));
       fixture.detectChanges();
     };
     const card: HTMLElement = fixture.nativeElement.querySelector('[data-plan-id="500"]');
-    const mobileSelect: HTMLSelectElement = card.querySelector('#mobile-plan-500')!;
-    expect(Array.from(mobileSelect.options).map(option => option.textContent!.trim())).toEqual(['Não incluir telefonia', '3 GB', '5 GB', '10 GB', '15 GB', '25 GB']);
-    select('portability-500', 'with');
-    expect(Array.from(mobileSelect.options).map(option => option.textContent!.trim())).toEqual(['Não incluir telefonia', '5 GB', '8 GB', '15 GB', '20 GB', '30 GB']);
-    select('mobile-plan-500', 'mobile-3');
-    const quantity: HTMLInputElement = card.querySelector('#mobile-quantity-500')!;
-    expect(quantity.value).toBe('1');
-    quantity.value = '2';
-    quantity.dispatchEvent(new Event('input'));
-    fixture.detectChanges();
-    expect(card.querySelector('.plan-price__value')!.textContent).toContain('234,90');
-    expect(card.querySelectorAll('fieldset')[1].textContent).not.toContain('R$');
+    const tier = (index: number) => 'mobile-plan-500-mobile-' + index;
+    const labels = () => Array.from(card.querySelectorAll('.mobile-allowances label')).map(label => label.textContent!.trim());
+    expect(labels()).toEqual(['3 GB', '5 GB', '10 GB', '15 GB', '25 GB']);
+    expect(card.querySelector<HTMLInputElement>('#' + tier(2))!.disabled).toBeTrue();
+    input('mobile-quantity-500', '2');
+    expect(component.totalPrice(component.plans[2])).toBe(119.9);
+    input(tier(2), '1');
+    input(tier(3), '1');
+    expect(component.totalPrice(component.plans[2])).toBe(228.9);
+    expect(input(tier(4), '99').value).toBe('0');
+    expect(input('mobile-quantity-500', '1').value).toBe('2');
     const summary = () => card.querySelector('.configurator-selection');
-    expect(summary()!.textContent).toContain('2 linhas de 15 GB');
-    expect(summary()!.textContent).toContain('com portabilidade');
+    expect(summary()!.textContent).toContain('1 linha de 5 GB');
+    expect(summary()!.textContent).toContain('1 linha de 10 GB');
+    expect(summary()!.textContent).toContain('sem portabilidade');
     expect(summary()!.textContent).not.toContain('R$');
+    expect(card.querySelectorAll('fieldset')[1].textContent).not.toContain('R$');
     component.goToWhatsApp(component.plans[2]);
     const message = new URL(open.calls.mostRecent().args[0] as string).searchParams.get('text')!;
-    expect(message).toContain('2 linhas de 15 GB, com portabilidade');
-    expect(message).toContain('Total mensal estimado: R$ 234,90');
+    expect(message).toContain('1 linha de 5 GB, sem portabilidade');
+    expect(message).toContain('1 linha de 10 GB, sem portabilidade');
+    expect(message).toContain('Total mensal estimado: R$ 228,90');
+    expect(message).not.toContain('51,50');
     expect(message).not.toContain('57,50');
-    select('portability-500', 'without');
-    expect(summary()!.textContent).toContain('2 linhas de 10 GB');
-    expect(summary()!.textContent).toContain('sem portabilidade');
-    select('mobile-plan-500', '');
-    expect(quantity.value).toBe('0');
-    expect(quantity.disabled).toBeTrue();
-    expect(component.totalPrice(component.plans[2])).toBe(119.9);
+    selectPortability('with');
+    expect(labels()).toEqual(['5 GB', '8 GB', '15 GB', '20 GB', '30 GB']);
+    expect(summary()!.textContent).toContain('1 linha de 8 GB');
+    expect(summary()!.textContent).toContain('1 linha de 15 GB');
+    expect(summary()!.textContent).toContain('com portabilidade');
+    expect(component.totalPrice(component.plans[2])).toBe(228.9);
+    input(tier(3), '0');
+    input('mobile-quantity-500', '1');
+    expect(component.totalPrice(component.plans[2])).toBe(171.4);
+    input(tier(2), '0');
+    input('mobile-quantity-500', '0');
     expect(summary()).toBeNull();
+    expect(component.totalPrice(component.plans[2])).toBe(119.9);
+  });
+
+  it('enforces line limits during rapid edits before the next render', () => {
+    const lineLimit: HTMLInputElement = fixture.nativeElement.querySelector('#mobile-quantity-500');
+    lineLimit.value = '1';
+    lineLimit.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    const first: HTMLInputElement = fixture.nativeElement.querySelector('#mobile-plan-500-mobile-2');
+    const second: HTMLInputElement = fixture.nativeElement.querySelector('#mobile-plan-500-mobile-3');
+    first.value = '1';
+    first.dispatchEvent(new Event('input'));
+    second.value = '2';
+    second.dispatchEvent(new Event('input'));
+    lineLimit.value = '0';
+    lineLimit.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(first.value).toBe('1');
+    expect(second.value).toBe('0');
+    expect(lineLimit.value).toBe('1');
+    expect(component.totalPrice(component.plans[2])).toBe(171.4);
+    expect(component.configurations['500'].mobileQuantities['mobile-3']).toBe(0);
   });
 
   it('keeps consecutive edits and quick increments before the next render', () => {

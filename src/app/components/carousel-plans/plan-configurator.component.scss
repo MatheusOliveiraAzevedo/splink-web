@@ -123,6 +123,8 @@ label small {
     min-height: 44px;
 }
 .mobile-quantity { margin-top: 0; }
+.mobile-quantity + .configurator__hint { margin-top: .5rem; }
+.mobile-allowances-title { margin: 1rem 0 .4rem; font-size: 1rem; font-weight: 700; }
 .configurator__footer {
     flex-wrap: wrap;
     border-top: 1px solid var(--theme-border);

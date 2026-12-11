@@ -44,11 +44,17 @@ acima ou abaixo do botão, com rolagem interna para acessar todos os serviços.
 Ao selecionar extras, o card mostra um resumo compacto abaixo do botão, com
 serviços, quantidades, franquia móvel e portabilidade. O resumo acompanha as
 alterações e desaparece ao limpar a seleção, sem exibir tarifas móveis individuais.
-A telefonia tem seletor com/sem portabilidade, escolha de franquia e quantidade
-de linhas. Ao mudar a portabilidade, a faixa de preço é mantida e a franquia muda
-conforme a tabela cadastrada. Selecionar um plano móvel inicia com uma linha;
-escolher “Não incluir telefonia” zera as linhas. O botão Limpar remove os extras
-e a telefonia, preservando o benefício incluso escolhido no plano de 500 Mbps.
+A telefonia tem seletor com/sem portabilidade e quantidade total de linhas
+acima das franquias. Cada franquia tem um contador independente; a soma não
+pode ultrapassar esse total, inclusive ao digitar as quantidades. Por exemplo,
+sem portabilidade é possível escolher uma linha de 5 GB e outra de 10 GB.
+Somente as linhas distribuídas nas franquias entram no preço, no resumo e no
+WhatsApp; aumentar o limite, sozinho, não adiciona cobranças.
+Para reduzir o limite abaixo do número já distribuído, o cliente deve retirar
+primeiro as linhas das franquias que quiser remover. Ao mudar a portabilidade,
+os contadores permanecem nas mesmas faixas de preço e as franquias mudam conforme
+a tabela cadastrada. O botão Limpar zera os adicionais, o limite e todos os
+contadores, preservando o benefício incluso escolhido no plano de 500 Mbps.
 
 A interface mostra os preços unitários dos adicionais e o total mensal, **sem
 exibir valores individuais dos planos móveis** (nem nas opções, nem nos rótulos

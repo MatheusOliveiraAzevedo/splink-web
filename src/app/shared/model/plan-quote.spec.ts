@@ -10,7 +10,7 @@ describe('Plan quotes', () => {
       const quote = calculatePlanQuote(plan, createPlanConfiguration());
       expect(quote.totalCents).toBe(Math.round(plan.price! * 100));
       expect(quote.additionalServices).toEqual([]);
-      expect(quote.mobile).toBeUndefined();
+      expect(quote.mobile).toEqual([]);
     }
   });
 
@@ -28,29 +28,41 @@ describe('Plan quotes', () => {
     const withGb = [5, 8, 15, 20, 30];
     tariffs.forEach((tariff, index) => {
       for (const portability of ['without', 'with'] as const) {
-        const configuration = { ...createPlanConfiguration(), mobilePlanId: `mobile-${index + 1}`, mobileQuantity: 2, portability };
+        const id = `mobile-${index + 1}`;
+        const configuration = { ...createPlanConfiguration(), mobileQuantities: { [id]: 2 }, mobileLineLimit: 2, portability };
         const quote = calculatePlanQuote(base, configuration);
         expect(quote.totalCents).toBe(11990 + 2 * tariff);
-        expect(quote.mobile).toEqual({ dataGb: (portability === 'with' ? withGb : withoutGb)[index], quantity: 2, portability });
+        expect(quote.mobile).toEqual([{ id, dataGb: (portability === 'with' ? withGb : withoutGb)[index], quantity: 2, portability }]);
       }
     });
   });
 
-  it('prices 15 GB differently according to portability', () => {
-    const without = { ...createPlanConfiguration(), mobilePlanId: 'mobile-4', mobileQuantity: 1 };
-    const withPortability = { ...without, portability: 'with' as const, mobilePlanId: 'mobile-3' };
-    expect(calculatePlanQuote(base, without).totalCents).toBe(18640);
-    expect(calculatePlanQuote(base, withPortability).totalCents).toBe(17740);
-    expect(calculatePlanQuote(base, without).mobile!.dataGb).toBe(15);
-    expect(calculatePlanQuote(base, withPortability).mobile!.dataGb).toBe(15);
+  it('combines different allowances and counts only allocated lines', () => {
+    const configuration = { ...createPlanConfiguration(), mobileLineLimit: 3, mobileQuantities: { 'mobile-2': 1, 'mobile-3': 1 } };
+    const quote = calculatePlanQuote(base, configuration);
+    expect(quote.totalCents).toBe(22890);
+    expect(quote.mobile.map(mobile => [mobile.dataGb, mobile.quantity])).toEqual([[5, 1], [10, 1]]);
+    configuration.mobileQuantities['mobile-2'] = 2;
+    expect(calculatePlanQuote(base, configuration).totalCents).toBe(28040);
   });
 
-  it('ignores a missing mobile choice and removes zero-quantity lines', () => {
-    const configuration = { ...createPlanConfiguration(), mobilePlanId: 'invalid', mobileQuantity: 5 };
+  it('enforces the line limit and ignores invalid mobile choices and quantities', () => {
+    const configuration = { ...createPlanConfiguration(), mobileLineLimit: 2, mobileQuantities: { invalid: 5, 'mobile-1': -2, 'mobile-2': 3, 'mobile-3': 2 } };
+    const quote = calculatePlanQuote(base, configuration);
+    expect(quote.totalCents).toBe(22290);
+    expect(quote.mobile).toEqual([{ id: 'mobile-2', dataGb: 5, quantity: 2, portability: 'without' }]);
+    configuration.mobileLineLimit = 0;
+    expect(calculatePlanQuote(base, configuration).mobile).toEqual([]);
     expect(calculatePlanQuote(base, configuration).totalCents).toBe(11990);
-    configuration.mobilePlanId = 'mobile-5';
-    configuration.mobileQuantity = 0;
-    expect(calculatePlanQuote(base, configuration).mobile).toBeUndefined();
+  });
+
+  it('prices 15 GB differently according to portability', () => {
+    const without = { ...createPlanConfiguration(), mobileQuantities: { 'mobile-4': 1 }, mobileLineLimit: 1 };
+    const withPortability = { ...without, portability: 'with' as const, mobileQuantities: { 'mobile-3': 1 } };
+    expect(calculatePlanQuote(base, without).totalCents).toBe(18640);
+    expect(calculatePlanQuote(base, withPortability).totalCents).toBe(17740);
+    expect(calculatePlanQuote(base, without).mobile[0].dataGb).toBe(15);
+    expect(calculatePlanQuote(base, withPortability).mobile[0].dataGb).toBe(15);
   });
 
   it('normalizes quantities to non-negative whole units', () => {
@@ -63,17 +75,21 @@ describe('Plan quotes', () => {
     const first = createPlanConfiguration();
     const second = createPlanConfiguration();
     first.additionalQuantities.router = 3;
+    first.mobileQuantities['mobile-2'] = 2;
     expect(second.additionalQuantities.router).toBe(0);
+    expect(second.mobileQuantities['mobile-2']).toBe(0);
   });
 
-  it('sends a complete quote with only the combined monthly total for mobile service', () => {
-    const configuration = { ...createPlanConfiguration(), portability: 'with' as const, mobilePlanId: 'mobile-3', mobileQuantity: 2 };
+  it('sends every selected mobile allowance without individual prices', () => {
+    const configuration = { ...createPlanConfiguration(), mobileQuantities: { 'mobile-2': 1, 'mobile-3': 1 }, mobileLineLimit: 2 };
     configuration.additionalQuantities = { router: 2, ai: 1, camera: 1 };
     const message = quoteWhatsAppMessage('500 Mega (IA — HUB de 6 IAs)', calculatePlanQuote(base, configuration));
     expect(message).toContain('500 Mega (IA — HUB de 6 IAs)');
     expect(message).toContain('2 × Roteador extra');
-    expect(message).toContain('2 linhas de 15 GB, com portabilidade');
-    expect(message).toContain('Total mensal estimado: R$ 339,90');
+    expect(message).toContain('1 linha de 5 GB, sem portabilidade');
+    expect(message).toContain('1 linha de 10 GB, sem portabilidade');
+    expect(message).toContain('Total mensal estimado: R$ 333,90');
+    expect(message).not.toContain('51,50');
     expect(message).not.toContain('57,50');
   });
 });

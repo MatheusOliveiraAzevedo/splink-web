@@ -24,19 +24,22 @@ export const mobilePlans = [
 export interface PlanConfiguration {
   additionalQuantities: Record<AdditionalServiceId, number>;
   portability: Portability;
-  mobilePlanId: string;
-  mobileQuantity: number;
+  mobileLineLimit: number;
+  mobileQuantities: Record<string, number>;
 }
 
 export interface PlanQuote {
   baseCents: number;
   additionalServices: { id: AdditionalServiceId; label: string; quantity: number }[];
-  mobile?: { dataGb: number; quantity: number; portability: Portability };
+  mobile: { id: string; dataGb: number; quantity: number; portability: Portability }[];
   totalCents: number;
 }
 
 export function createPlanConfiguration(): PlanConfiguration {
-  return { additionalQuantities: { router: 0, ai: 0, camera: 0 }, portability: 'without', mobilePlanId: '', mobileQuantity: 0 };
+  return {
+    additionalQuantities: { router: 0, ai: 0, camera: 0 }, portability: 'without', mobileLineLimit: 0,
+    mobileQuantities: Object.fromEntries(mobilePlans.map(plan => [plan.id, 0])),
+  };
 }
 
 export function normalizeQuantity(value: unknown): number {
@@ -58,18 +61,22 @@ export function calculatePlanQuote(plan: Plan, configuration: PlanConfiguration)
     const service = additionalServices.find(service => service.id === selected.id)!;
     return sum + additionalPriceCents(plan, service) * selected.quantity;
   }, 0);
-  const mobilePlan = mobilePlans.find(mobile => mobile.id === configuration.mobilePlanId);
-  const mobileQuantity = normalizeQuantity(configuration.mobileQuantity);
-  const mobile = mobilePlan && mobileQuantity ? {
-    dataGb: configuration.portability === 'with' ? mobilePlan.withGb : mobilePlan.withoutGb,
-    quantity: mobileQuantity,
-    portability: configuration.portability,
-  } : undefined;
+  let remaining = normalizeQuantity(configuration.mobileLineLimit);
+  const mobile = mobilePlans.flatMap(mobilePlan => {
+    const quantity = Math.min(remaining, normalizeQuantity(configuration.mobileQuantities[mobilePlan.id]));
+    remaining -= quantity;
+    return quantity ? [{
+      id: mobilePlan.id,
+      dataGb: configuration.portability === 'with' ? mobilePlan.withGb : mobilePlan.withoutGb,
+      quantity, portability: configuration.portability,
+    }] : [];
+  });
+  const mobileCents = mobile.reduce((sum, selected) => sum + mobilePlans.find(plan => plan.id === selected.id)!.monthlyCents * selected.quantity, 0);
   return {
     baseCents,
     additionalServices: selectedServices,
     mobile,
-    totalCents: baseCents + extrasCents + (mobile ? mobilePlan!.monthlyCents * mobileQuantity : 0),
+    totalCents: baseCents + extrasCents + mobileCents,
   };
 }
 
@@ -82,7 +89,7 @@ export function quoteWhatsAppMessage(planName: string, quote: PlanQuote): string
     'Olá! Vim pelo site e montei este orçamento:',
     `Plano: ${planName}.`,
     ...(quote.additionalServices.length ? ['Serviços adicionais:', ...quote.additionalServices.map(service => `- ${service.quantity} × ${service.label}`)] : []),
-    ...(quote.mobile ? [`Telefonia móvel: ${quote.mobile.quantity} ${quote.mobile.quantity === 1 ? 'linha' : 'linhas'} de ${quote.mobile.dataGb} GB, ${quote.mobile.portability === 'with' ? 'com' : 'sem'} portabilidade.`] : []),
+    ...(quote.mobile.length ? ['Telefonia móvel:', ...quote.mobile.map(mobile => `- ${mobile.quantity} ${mobile.quantity === 1 ? 'linha' : 'linhas'} de ${mobile.dataGb} GB, ${mobile.portability === 'with' ? 'com' : 'sem'} portabilidade.`)] : []),
     `Total mensal estimado: ${formatMonthlyPrice(quote.totalCents)}.`,
     'Quero confirmar a viabilidade e as condições de contratação.',
   ].join('\n');

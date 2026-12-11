@@ -20,6 +20,9 @@ export class PlanConfiguratorComponent implements OnDestroy {
   isOpen = false;
   readonly services = additionalServices;
   readonly mobilePlans = mobilePlans;
+  // Read current limits even during rapid edits before Angular's next render.
+  readonly minimumMobileLines = () => this.selectedMobileLines;
+  readonly mobileLimits = Object.fromEntries(mobilePlans.map(plan => [plan.id, () => this.mobileMaximum(plan.id)]));
 
   onBeforeToggle(event: Event): void {
     this.isOpen = (event as Event & { newState: string }).newState === 'open';
@@ -57,7 +60,12 @@ export class PlanConfiguratorComponent implements OnDestroy {
   ngOnDestroy(): void { this.panel?.nativeElement.hidePopover(); }
 
   get quote() { return calculatePlanQuote(this.plan, this.configuration); }
-  get hasExtras(): boolean { return this.quote.additionalServices.length > 0 || !!this.quote.mobile; }
+  get hasExtras(): boolean { return this.quote.additionalServices.length > 0 || this.quote.mobile.length > 0; }
+  get selectedMobileLines(): number { return this.quote.mobile.reduce((total, mobile) => total + mobile.quantity, 0); }
+
+  mobileMaximum(id: string): number {
+    return normalizeQuantity(this.configuration.mobileQuantities[id]) + Math.max(0, this.configuration.mobileLineLimit - this.selectedMobileLines);
+  }
 
   servicePrice(service: typeof additionalServices[number]): number { return additionalPriceCents(this.plan, service) / 100; }
 
@@ -67,12 +75,15 @@ export class PlanConfiguratorComponent implements OnDestroy {
   setPortability(value: string): void {
     this.update({ ...this.configuration, portability: value === 'with' ? 'with' : 'without' });
   }
-  setMobilePlan(id: string): void {
-    const mobilePlanId = mobilePlans.some(plan => plan.id === id) ? id : '';
-    this.update({ ...this.configuration, mobilePlanId, mobileQuantity: mobilePlanId ? Math.max(1, this.configuration.mobileQuantity) : 0 });
+  setMobilePlanQuantity(id: string, quantity: number): void {
+    if (!mobilePlans.some(plan => plan.id === id)) return;
+    this.update({ ...this.configuration, mobileQuantities: {
+      ...this.configuration.mobileQuantities, [id]: Math.min(normalizeQuantity(quantity), this.mobileMaximum(id)),
+    } });
   }
-  setMobileQuantity(quantity: number): void {
-    this.update({ ...this.configuration, mobileQuantity: this.configuration.mobilePlanId ? normalizeQuantity(quantity) : 0 });
+  setMobileLineLimit(quantity: number): void {
+    // Keep chosen lines: the user decides which allowance to remove first.
+    this.update({ ...this.configuration, mobileLineLimit: Math.max(this.selectedMobileLines, normalizeQuantity(quantity)) });
   }
   reset(): void { this.update(createPlanConfiguration()); }
 
