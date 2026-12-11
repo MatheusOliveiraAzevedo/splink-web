@@ -89,6 +89,7 @@ try {
     assert.equal(await page.$$eval('app-plan-configurator', elements => elements.length), 4);
 
     const cardHeights = () => page.$$eval('app-carousel-plans .plan-card', cards => cards.map(card => card.getBoundingClientRect().height));
+    assert(!(await page.$eval('app-carousel-plans', element => element.textContent)).includes('Upload'), 'Upload is still shown on cards');
     const originalHeights = await cardHeights();
     assert(Math.max(...originalHeights) - Math.min(...originalHeights) < 1, 'Cards have different heights');
     await goToPlan('500');
@@ -103,17 +104,19 @@ try {
     await checkTotal('500', '224,90');
     const allowanceLabels = () => page.$$eval(`${card} .mobile-allowances label`, labels => labels.map(label => label.textContent.trim()));
     assert.deepEqual(await allowanceLabels(), ['3 GB', '5 GB', '10 GB', '15 GB', '25 GB']);
-    assert.equal(await page.$eval('#mobile-plan-500-mobile-2', input => input.disabled), true);
-    await setQuantity('mobile-quantity-500', 2);
+    assert.equal(await page.$('#mobile-quantity-500'), null, 'Global line selector is still shown');
+    assert.equal(await page.$eval('#mobile-plan-500-mobile-2', input => input.disabled), false);
     await checkTotal('500', '224,90');
     await setQuantity('mobile-plan-500-mobile-2', 1);
     await setQuantity('mobile-plan-500-mobile-3', 1);
     await checkTotal('500', '333,90');
-    assert.equal(await page.$eval(`${card} app-quantity-selector:has(#mobile-plan-500-mobile-4) button:last-child`, button => button.disabled), true);
-    await setQuantity('mobile-plan-500-mobile-4', 99);
-    assert.equal(await page.$eval('#mobile-plan-500-mobile-4', input => input.value), '0');
-    await setQuantity('mobile-quantity-500', 1);
-    assert.equal(await page.$eval('#mobile-quantity-500', input => input.value), '2');
+    await setQuantity('mobile-plan-500-mobile-1', 2);
+    await setQuantity('mobile-plan-500-mobile-3', 0);
+    await checkTotal('500', '359,40');
+    assert((await page.$eval(`${card} fieldset:nth-of-type(2)`, element => element.textContent)).includes('3 linhas selecionadas'));
+    await setQuantity('mobile-plan-500-mobile-1', 0);
+    await setQuantity('mobile-plan-500-mobile-3', 1);
+    await checkTotal('500', '333,90');
     await closeConfiguration('500');
     const mixed = await page.$eval(`${card} .configurator-selection`, element => element.textContent.replace(/\s+/g, ' '));
     assert(mixed.includes('1 linha de 5 GB') && mixed.includes('1 linha de 10 GB'), 'Mixed mobile allowances are missing from the card');
@@ -128,8 +131,6 @@ try {
     await checkTotal('500', '333,90');
     await setQuantity('mobile-plan-500-mobile-2', 0);
     await setQuantity('mobile-plan-500-mobile-3', 2);
-    await checkTotal('500', '339,90');
-    await setQuantity('mobile-quantity-500', 3);
     await checkTotal('500', '339,90');
     const plus = `${card} app-quantity-selector:has(#mobile-plan-500-mobile-3) button:last-child`;
     if (width < 1000) await page.tap(plus); else await page.click(plus);
@@ -174,17 +175,14 @@ try {
     await setQuantity('extra-750-camera', 1);
     await checkTotal('750', '235,00');
     await page.select('#portability-750', 'with');
-    await setQuantity('mobile-quantity-750', 2);
     await setQuantity('mobile-plan-750-mobile-3', 2);
     await checkTotal('750', '350,00');
     assert((await page.$eval(`${card} .plan-price__value`, element => element.textContent)).includes('339,90'), 'Changing 750 affected 500');
     await capture('750');
     await page.click(`${premiumCard} .configurator__reset`);
     await checkTotal('750', '145,00');
-    assert.equal(await page.$eval('#mobile-quantity-750', input => input.value), '0');
     assert.equal(await page.$(`${premiumCard} .configurator-selection`), null, 'Reset kept the card summary');
-    assert.equal(await page.$eval('#mobile-quantity-750', input => input.disabled), false);
-    assert(await page.$$eval(`${premiumCard} .mobile-allowances input`, inputs => inputs.every(input => input.value === '0' && input.disabled)), 'Reset did not clear and disable allowance quantities');
+    assert(await page.$$eval(`${premiumCard} .mobile-allowances input`, inputs => inputs.every(input => input.value === '0' && !input.disabled)), 'Reset did not clear and keep allowance quantities available');
     assert.equal(await page.$eval('#extra-750-router', input => input.value), '0');
     await closeConfiguration('750');
 
@@ -213,7 +211,7 @@ try {
     assert.deepEqual(errors, []);
     const finalHeights = await cardHeights();
     assert(Math.max(...finalHeights) - Math.min(...finalHeights) < 1, 'Customization made card heights unequal');
-    results.push({ width, equalCardHeights: true, mixedMobileAllowances: true, lineLimits: true, dropdown: true, keyboardCloseAndFocus: true, retiredBundleRemoved: true, independentQuotes: true, portability: true, hiddenMobilePrices: true, quantityButtons: true, discounted750: true, whatsapp: true, reset: true, passed: true });
+    results.push({ width, equalCardHeights: true, mixedMobileAllowances: true, unrestrictedMobileQuantities: true, dropdown: true, keyboardCloseAndFocus: true, retiredBundleRemoved: true, independentQuotes: true, portability: true, hiddenMobilePrices: true, quantityButtons: true, discounted750: true, whatsapp: true, reset: true, passed: true });
     console.log(JSON.stringify(results.at(-1)));
     await page.close();
   }

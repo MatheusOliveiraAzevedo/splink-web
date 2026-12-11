@@ -10,6 +10,7 @@ Arquivo: `src/app/shared/model/plans.ts`.
 - `name`: nome exibido e enviado no WhatsApp; `id`: identificador usado no rastreamento.
   Preserve o ID de um plano existente para manter a continuidade dos registros.
 - `download` e `upload`: números em Mbps; use `null` para planos personalizados.
+  Os cards exibem apenas download; o campo de upload permanece no cadastro.
 - `price`: mensalidade numérica, com ponto decimal (ex.: `119.9` = R$ 119,90).
   Use `null` para “sob consulta”, nunca `0` para representar um preço desconhecido.
 - `description` e `benefits`: descrição e lista de benefícios do card.
@@ -44,17 +45,14 @@ acima ou abaixo do botão, com rolagem interna para acessar todos os serviços.
 Ao selecionar extras, o card mostra um resumo compacto abaixo do botão, com
 serviços, quantidades, franquia móvel e portabilidade. O resumo acompanha as
 alterações e desaparece ao limpar a seleção, sem exibir tarifas móveis individuais.
-A telefonia tem seletor com/sem portabilidade e quantidade total de linhas
-acima das franquias. Cada franquia tem um contador independente; a soma não
-pode ultrapassar esse total, inclusive ao digitar as quantidades. Por exemplo,
-sem portabilidade é possível escolher uma linha de 5 GB e outra de 10 GB.
-Somente as linhas distribuídas nas franquias entram no preço, no resumo e no
-WhatsApp; aumentar o limite, sozinho, não adiciona cobranças.
-Para reduzir o limite abaixo do número já distribuído, o cliente deve retirar
-primeiro as linhas das franquias que quiser remover. Ao mudar a portabilidade,
-os contadores permanecem nas mesmas faixas de preço e as franquias mudam conforme
-a tabela cadastrada. O botão Limpar zera os adicionais, o limite e todos os
-contadores, preservando o benefício incluso escolhido no plano de 500 Mbps.
+A telefonia tem seletor com/sem portabilidade e um contador independente por
+franquia, sem seletor de limite geral de linhas. Cada contador aceita livremente
+quantidades inteiras não negativas. O número total de linhas é a soma das
+quantidades: duas linhas de 3 GB e uma de 5 GB correspondem a três linhas.
+O dropdown, o resumo do card e o WhatsApp mostram essa soma e as franquias.
+Ao mudar a portabilidade, os contadores permanecem nas mesmas faixas de preço
+e as franquias mudam conforme a tabela cadastrada. O botão Limpar zera todos
+os contadores, preservando o benefício incluso escolhido no plano de 500 Mbps.
 
 A interface mostra os preços unitários dos adicionais e o total mensal, **sem
 exibir valores individuais dos planos móveis** (nem nas opções, nem nos rótulos

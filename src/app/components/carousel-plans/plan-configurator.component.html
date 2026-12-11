@@ -14,6 +14,9 @@
       @for (service of selected.additionalServices; track service.id) {
         <li>{{ service.quantity }} × {{ service.label }}</li>
       }
+      @if (selected.mobile.length) {
+        <li>Telefonia móvel: {{ selected.mobileLineCount }} {{ selected.mobileLineCount === 1 ? 'linha' : 'linhas' }} no total</li>
+      }
       @for (mobile of selected.mobile; track mobile.id) {
         <li>{{ mobile.quantity }} {{ mobile.quantity === 1 ? 'linha' : 'linhas' }} de {{ mobile.dataGb }} GB
           · {{ mobile.portability === 'with' ? 'com' : 'sem' }} portabilidade</li>
@@ -53,21 +56,15 @@
         <option value="without">Sem portabilidade</option>
         <option value="with">Com portabilidade</option>
       </select>
-      <div class="service-row mobile-quantity">
-        <label [for]="'mobile-quantity-' + plan.id">Quantidade de linhas</label>
-        <app-quantity-selector [inputId]="'mobile-quantity-' + plan.id" [label]="'linhas de telefonia no ' + plan.name"
-          [value]="configuration.mobileLineLimit" [min]="minimumMobileLines" (valueChange)="setMobileLineLimit($event)"></app-quantity-selector>
-      </div>
-      <p class="configurator__hint">Distribua até esse total entre as franquias abaixo. Para reduzir o total, remova primeiro as linhas selecionadas.</p>
       <p class="mobile-allowances-title">Plano de dados por linha</p>
-      <p class="configurator__hint" aria-live="polite" aria-atomic="true">{{ selectedMobileLines }} de {{ configuration.mobileLineLimit }} linhas selecionadas</p>
+      <p class="configurator__hint" aria-live="polite" aria-atomic="true">{{ selectedMobileLines }} {{ selectedMobileLines === 1 ? 'linha selecionada' : 'linhas selecionadas' }}</p>
       <div class="mobile-allowances">
         @for (mobile of mobilePlans; track mobile.id) {
           @let dataGb = configuration.portability === 'with' ? mobile.withGb : mobile.withoutGb;
           <div class="service-row">
             <label [for]="'mobile-plan-' + plan.id + '-' + mobile.id">{{ dataGb }} GB</label>
             <app-quantity-selector [inputId]="'mobile-plan-' + plan.id + '-' + mobile.id" [label]="'linhas de ' + dataGb + ' GB no ' + plan.name"
-              [value]="configuration.mobileQuantities[mobile.id]" [max]="mobileLimits[mobile.id]" [disabled]="configuration.mobileLineLimit === 0"
+              [value]="configuration.mobileQuantities[mobile.id]"
               (valueChange)="setMobilePlanQuantity(mobile.id, $event)"></app-quantity-selector>
           </div>
         }

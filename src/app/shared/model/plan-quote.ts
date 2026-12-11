@@ -24,7 +24,6 @@ export const mobilePlans = [
 export interface PlanConfiguration {
   additionalQuantities: Record<AdditionalServiceId, number>;
   portability: Portability;
-  mobileLineLimit: number;
   mobileQuantities: Record<string, number>;
 }
 
@@ -32,12 +31,13 @@ export interface PlanQuote {
   baseCents: number;
   additionalServices: { id: AdditionalServiceId; label: string; quantity: number }[];
   mobile: { id: string; dataGb: number; quantity: number; portability: Portability }[];
+  mobileLineCount: number;
   totalCents: number;
 }
 
 export function createPlanConfiguration(): PlanConfiguration {
   return {
-    additionalQuantities: { router: 0, ai: 0, camera: 0 }, portability: 'without', mobileLineLimit: 0,
+    additionalQuantities: { router: 0, ai: 0, camera: 0 }, portability: 'without',
     mobileQuantities: Object.fromEntries(mobilePlans.map(plan => [plan.id, 0])),
   };
 }
@@ -61,10 +61,8 @@ export function calculatePlanQuote(plan: Plan, configuration: PlanConfiguration)
     const service = additionalServices.find(service => service.id === selected.id)!;
     return sum + additionalPriceCents(plan, service) * selected.quantity;
   }, 0);
-  let remaining = normalizeQuantity(configuration.mobileLineLimit);
   const mobile = mobilePlans.flatMap(mobilePlan => {
-    const quantity = Math.min(remaining, normalizeQuantity(configuration.mobileQuantities[mobilePlan.id]));
-    remaining -= quantity;
+    const quantity = normalizeQuantity(configuration.mobileQuantities[mobilePlan.id]);
     return quantity ? [{
       id: mobilePlan.id,
       dataGb: configuration.portability === 'with' ? mobilePlan.withGb : mobilePlan.withoutGb,
@@ -76,6 +74,7 @@ export function calculatePlanQuote(plan: Plan, configuration: PlanConfiguration)
     baseCents,
     additionalServices: selectedServices,
     mobile,
+    mobileLineCount: mobile.reduce((total, selected) => total + selected.quantity, 0),
     totalCents: baseCents + extrasCents + mobileCents,
   };
 }
@@ -89,7 +88,7 @@ export function quoteWhatsAppMessage(planName: string, quote: PlanQuote): string
     'Olá! Vim pelo site e montei este orçamento:',
     `Plano: ${planName}.`,
     ...(quote.additionalServices.length ? ['Serviços adicionais:', ...quote.additionalServices.map(service => `- ${service.quantity} × ${service.label}`)] : []),
-    ...(quote.mobile.length ? ['Telefonia móvel:', ...quote.mobile.map(mobile => `- ${mobile.quantity} ${mobile.quantity === 1 ? 'linha' : 'linhas'} de ${mobile.dataGb} GB, ${mobile.portability === 'with' ? 'com' : 'sem'} portabilidade.`)] : []),
+    ...(quote.mobile.length ? [`Telefonia móvel: ${quote.mobileLineCount} ${quote.mobileLineCount === 1 ? 'linha' : 'linhas'} no total.`, ...quote.mobile.map(mobile => `- ${mobile.quantity} ${mobile.quantity === 1 ? 'linha' : 'linhas'} de ${mobile.dataGb} GB, ${mobile.portability === 'with' ? 'com' : 'sem'} portabilidade.`)] : []),
     `Total mensal estimado: ${formatMonthlyPrice(quote.totalCents)}.`,
     'Quero confirmar a viabilidade e as condições de contratação.',
   ].join('\n');

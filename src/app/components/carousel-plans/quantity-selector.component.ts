@@ -6,10 +6,10 @@ import { normalizeQuantity } from '../../shared/model/plan-quote';
   standalone: true,
   template: `
     <div class="quantity">
-      <button type="button" [disabled]="disabled || value <= minimum" [attr.aria-label]="'Diminuir quantidade de ' + label" (click)="change(value - 1)">−</button>
-      <input type="number" [id]="inputId" [value]="value" [disabled]="disabled" [min]="minimum" [attr.max]="maximum === Infinity ? null : maximum" step="1" inputmode="numeric"
+      <button type="button" [disabled]="disabled || value <= 0" [attr.aria-label]="'Diminuir quantidade de ' + label" (click)="change(value - 1)">−</button>
+      <input type="number" [id]="inputId" [value]="value" [disabled]="disabled" min="0" step="1" inputmode="numeric"
         [attr.aria-label]="'Quantidade de ' + label" (input)="onInput($event)">
-      <button type="button" [disabled]="disabled || value >= maximum" [attr.aria-label]="'Aumentar quantidade de ' + label" (click)="change(value + 1)">+</button>
+      <button type="button" [disabled]="disabled" [attr.aria-label]="'Aumentar quantidade de ' + label" (click)="change(value + 1)">+</button>
     </div>
   `,
   styles: [`
@@ -29,17 +29,11 @@ export class QuantitySelectorComponent {
   @Input({ required: true }) label!: string;
   @Input() value = 0;
   @Input() disabled = false;
-  @Input() min: number | (() => number) = 0;
-  @Input() max: number | (() => number) = Infinity;
-  readonly Infinity = Infinity;
   @Output() valueChange = new EventEmitter<number>();
-
-  get minimum(): number { return typeof this.min === 'function' ? this.min() : this.min; }
-  get maximum(): number { return typeof this.max === 'function' ? this.max() : this.max; }
 
   change(value: unknown): void {
     if (!this.disabled) {
-      this.value = Math.max(this.minimum, Math.min(this.maximum, normalizeQuantity(value)));
+      this.value = normalizeQuantity(value);
       this.valueChange.emit(this.value);
     }
   }

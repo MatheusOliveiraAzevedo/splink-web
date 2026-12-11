@@ -20,9 +20,6 @@ export class PlanConfiguratorComponent implements OnDestroy {
   isOpen = false;
   readonly services = additionalServices;
   readonly mobilePlans = mobilePlans;
-  // Read current limits even during rapid edits before Angular's next render.
-  readonly minimumMobileLines = () => this.selectedMobileLines;
-  readonly mobileLimits = Object.fromEntries(mobilePlans.map(plan => [plan.id, () => this.mobileMaximum(plan.id)]));
 
   onBeforeToggle(event: Event): void {
     this.isOpen = (event as Event & { newState: string }).newState === 'open';
@@ -61,11 +58,7 @@ export class PlanConfiguratorComponent implements OnDestroy {
 
   get quote() { return calculatePlanQuote(this.plan, this.configuration); }
   get hasExtras(): boolean { return this.quote.additionalServices.length > 0 || this.quote.mobile.length > 0; }
-  get selectedMobileLines(): number { return this.quote.mobile.reduce((total, mobile) => total + mobile.quantity, 0); }
-
-  mobileMaximum(id: string): number {
-    return normalizeQuantity(this.configuration.mobileQuantities[id]) + Math.max(0, this.configuration.mobileLineLimit - this.selectedMobileLines);
-  }
+  get selectedMobileLines(): number { return this.quote.mobileLineCount; }
 
   servicePrice(service: typeof additionalServices[number]): number { return additionalPriceCents(this.plan, service) / 100; }
 
@@ -78,12 +71,8 @@ export class PlanConfiguratorComponent implements OnDestroy {
   setMobilePlanQuantity(id: string, quantity: number): void {
     if (!mobilePlans.some(plan => plan.id === id)) return;
     this.update({ ...this.configuration, mobileQuantities: {
-      ...this.configuration.mobileQuantities, [id]: Math.min(normalizeQuantity(quantity), this.mobileMaximum(id)),
+      ...this.configuration.mobileQuantities, [id]: normalizeQuantity(quantity),
     } });
-  }
-  setMobileLineLimit(quantity: number): void {
-    // Keep chosen lines: the user decides which allowance to remove first.
-    this.update({ ...this.configuration, mobileLineLimit: Math.max(this.selectedMobileLines, normalizeQuantity(quantity)) });
   }
   reset(): void { this.update(createPlanConfiguration()); }
 
