@@ -65,38 +65,128 @@ describe('CarouselPlansComponent', () => {
     expect(component.generalUtils.registrarCliqueWhatsApp).toHaveBeenCalledWith({ position: 'plans', plan: { id: '500-ia', name: '500 Mega (IA — HUB de 6 IAs)' } });
   });
 
-  it('renders the additional 500 Mega mobile bundle with its price and included services', () => {
-    const card = fixture.nativeElement.querySelector('[data-plan-id="500-telefonia"]');
-    expect(card.getAttribute('aria-label')).toBe('500 Mega + Telefonia');
-    for (const text of ['500', '177,40', '6 IAs', 'WatchTV', '15 GB', 'Ligações ilimitadas', 'WhatsApp livre', 'Google Maps livre', 'Waze livre']) {
-      expect(card.textContent).toContain(text);
-    }
+  it('removes the fixed mobile bundle from cards and structured offers', () => {
+    expect(component.plans.map(plan => plan.id)).toEqual(['170', '250', '500', '750', 'custom']);
+    expect(fixture.nativeElement.querySelector('[data-plan-id="500-telefonia"]')).toBeNull();
     const products = JSON.parse(document.getElementById('plans-structured-data')!.textContent!)['@graph'];
-    expect(products.find((product: { name: string }) => product.name === '500 Mega + Telefonia – SP-Link').offers.price).toBe('177.40');
+    expect(products.map((product: any) => product.offers?.price ?? null)).toEqual(['84.90', '99.90', '119.90', '145.00', null]);
   });
 
-  it('keeps both 500 Mega choices independent and identifies the mobile bundle in WhatsApp', () => {
-    const open = spyOn(window, 'open');
-    spyOn(component.generalUtils, 'registrarCliqueWhatsApp');
-    const baseSelect: HTMLSelectElement = fixture.nativeElement.querySelector('#plan-option-500');
-    const mobileSelect: HTMLSelectElement = fixture.nativeElement.querySelector('#plan-option-500-telefonia');
-    const choose = (select: HTMLSelectElement, value: string) => {
-      select.value = value;
-      select.dispatchEvent(new Event('change'));
+  it('updates each card independently and resets quantities without changing the included benefit', () => {
+    const quantity = (id: string, value: string) => {
+      const input: HTMLInputElement = fixture.nativeElement.querySelector('#' + id);
+      input.value = value;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
       fixture.detectChanges();
     };
-    choose(baseSelect, 'ia');
-    expect(mobileSelect.value).toBe('streaming');
-    const mobile = component.plans.find(plan => plan.id === '500-telefonia')!;
-    component.goToWhatsApp(mobile);
-    expect(decodeURIComponent(open.calls.mostRecent().args[0] as string)).toContain('500 Mega + Telefonia (Streaming — WatchTV)');
-    expect(component.generalUtils.registrarCliqueWhatsApp).toHaveBeenCalledWith({ position: 'plans', plan: { id: '500-telefonia-streaming', name: '500 Mega + Telefonia (Streaming — WatchTV)' } });
+    component.selectedOptions['500'] = 'ia';
+    const summary = () => fixture.nativeElement.querySelector('[data-plan-id="500"] .configurator-selection');
+    expect(summary()).toBeNull();
+    quantity('extra-500-router', '2');
+    quantity('extra-500-ai', '1');
+    quantity('extra-500-camera', '1');
+    expect(component.totalPrice(component.plans[2])).toBe(224.9);
+    expect(summary().textContent).toContain('2 × Roteador extra');
+    expect(summary().textContent).toContain('1 × HUB de IA');
+    expect(summary().textContent).toContain('1 × Câmera Wi-Fi');
+    quantity('extra-500-router', '0');
+    expect(summary().textContent).not.toContain('Roteador extra');
+    quantity('extra-500-router', '2');
+    expect(component.totalPrice(component.plans[3])).toBe(145);
+    quantity('extra-750-router', '2');
+    quantity('extra-750-ai', '1');
+    quantity('extra-750-camera', '1');
+    expect(component.totalPrice(component.plans[3])).toBe(235);
+    expect(component.totalPrice(component.plans[2])).toBe(224.9);
+    fixture.nativeElement.querySelector('[data-plan-id="500"] .configurator__reset').click();
+    fixture.detectChanges();
+    expect(component.totalPrice(component.plans[2])).toBe(119.9);
+    expect(summary()).toBeNull();
+    expect(component.selectedOptions['500']).toBe('ia');
+    expect(component.totalPrice(component.plans[3])).toBe(235);
+  });
 
-    choose(mobileSelect, 'ia');
-    choose(baseSelect, 'streaming');
-    expect(mobileSelect.value).toBe('ia');
-    component.goToWhatsApp(mobile);
-    expect(decodeURIComponent(open.calls.mostRecent().args[0] as string)).toContain('500 Mega + Telefonia (IA — HUB de 6 IAs)');
-    expect(component.generalUtils.registrarCliqueWhatsApp).toHaveBeenCalledWith({ position: 'plans', plan: { id: '500-telefonia-ia', name: '500 Mega + Telefonia (IA — HUB de 6 IAs)' } });
+  it('shows mobile allowances without prices and includes the selected configuration in WhatsApp', () => {
+    const open = spyOn(window, 'open');
+    const select = (id: string, value: string) => {
+      const input: HTMLSelectElement = fixture.nativeElement.querySelector('#' + id);
+      input.value = value;
+      input.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+    };
+    const card: HTMLElement = fixture.nativeElement.querySelector('[data-plan-id="500"]');
+    const mobileSelect: HTMLSelectElement = card.querySelector('#mobile-plan-500')!;
+    expect(Array.from(mobileSelect.options).map(option => option.textContent!.trim())).toEqual(['Não incluir telefonia', '3 GB', '5 GB', '10 GB', '15 GB', '25 GB']);
+    select('portability-500', 'with');
+    expect(Array.from(mobileSelect.options).map(option => option.textContent!.trim())).toEqual(['Não incluir telefonia', '5 GB', '8 GB', '15 GB', '20 GB', '30 GB']);
+    select('mobile-plan-500', 'mobile-3');
+    const quantity: HTMLInputElement = card.querySelector('#mobile-quantity-500')!;
+    expect(quantity.value).toBe('1');
+    quantity.value = '2';
+    quantity.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(card.querySelector('.plan-price__value')!.textContent).toContain('234,90');
+    expect(card.querySelectorAll('fieldset')[1].textContent).not.toContain('R$');
+    const summary = () => card.querySelector('.configurator-selection');
+    expect(summary()!.textContent).toContain('2 linhas de 15 GB');
+    expect(summary()!.textContent).toContain('com portabilidade');
+    expect(summary()!.textContent).not.toContain('R$');
+    component.goToWhatsApp(component.plans[2]);
+    const message = new URL(open.calls.mostRecent().args[0] as string).searchParams.get('text')!;
+    expect(message).toContain('2 linhas de 15 GB, com portabilidade');
+    expect(message).toContain('Total mensal estimado: R$ 234,90');
+    expect(message).not.toContain('57,50');
+    select('portability-500', 'without');
+    expect(summary()!.textContent).toContain('2 linhas de 10 GB');
+    expect(summary()!.textContent).toContain('sem portabilidade');
+    select('mobile-plan-500', '');
+    expect(quantity.value).toBe('0');
+    expect(quantity.disabled).toBeTrue();
+    expect(component.totalPrice(component.plans[2])).toBe(119.9);
+    expect(summary()).toBeNull();
+  });
+
+  it('keeps consecutive edits and quick increments before the next render', () => {
+    for (const [id, value] of [['router', '2'], ['ai', '1'], ['camera', '1']]) {
+      const input: HTMLInputElement = fixture.nativeElement.querySelector('#extra-500-' + id);
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+    }
+    fixture.detectChanges();
+    expect(component.totalPrice(component.plans[2])).toBe(224.9);
+    const plus = fixture.nativeElement.querySelector('app-quantity-selector:has(#extra-500-router) button:last-child');
+    plus.click();
+    plus.click();
+    fixture.detectChanges();
+    expect(component.configurations['500'].additionalQuantities.router).toBe(4);
+    expect(component.totalPrice(component.plans[2])).toBe(274.9);
+  });
+
+  it('opens a nonmodal dropdown and preserves the quote when closing and reopening it', () => {
+    const card: HTMLElement = fixture.nativeElement.querySelector('[data-plan-id="500"]');
+    const trigger = card.querySelector<HTMLButtonElement>('.configurator-trigger')!;
+    const panel = card.querySelector<HTMLElement>('[popover]')!;
+    trigger.click();
+    fixture.detectChanges();
+    expect(panel.matches(':popover-open')).toBeTrue();
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    expect(panel.matches(':modal')).toBeFalse();
+    expect(panel.getAttribute('aria-labelledby')).toBe('configuration-title-500');
+    const input = panel.querySelector<HTMLInputElement>('#extra-500-router')!;
+    input.value = '2';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(component.totalPrice(component.plans[2])).toBe(169.9);
+    panel.querySelector<HTMLButtonElement>('.configurator__done')!.click();
+    fixture.detectChanges();
+    expect(panel.matches(':popover-open')).toBeFalse();
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(trigger.textContent).toContain('Configurado');
+    trigger.click();
+    fixture.detectChanges();
+    expect(input.value).toBe('2');
+    expect(panel.querySelector('.configurator__total')!.textContent).toContain('169,90');
+    fixture.destroy();
+    expect(document.querySelector('app-plan-configurator :popover-open')).toBeNull();
   });
 });

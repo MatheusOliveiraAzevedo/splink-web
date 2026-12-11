@@ -16,7 +16,7 @@ Arquivo: `src/app/shared/model/plans.ts`.
 - `highlight: true` e `badge`: destaque visual; mantenha o 500 Mega destacado,
   a menos que o marketing aprove uma mudança.
 - `includedInAllPlans`: equipamento, instalação, fidelidade e suporte dos planos residenciais.
-  Os benefícios de cada oferta ficam em `plans[].benefits`. Os dois planos de 500 Mbps usam `options`
+  Os benefícios de cada oferta ficam em `plans[].benefits`. O plano de 500 Mbps usa `options`
   para a escolha exclusiva entre WatchTV e HUB de 6 IAs; o 170 Mbps não inclui SVA.
   O card de planos personalizados tem descrição própria e preço `null` (sob consulta).
 
@@ -24,14 +24,38 @@ Exemplo de alteração isolada: mudar `price: 119.9` para o novo valor aprovado 
 objeto `id: '500'`. O card e o JSON-LD serão atualizados juntos. Não refaça artes.
 Revise também as mensagens de WhatsApp se mudar o nome do plano.
 
-Em 01/12/2026 foi adicionado o plano `500-telefonia`, **500 Mega + Telefonia**,
-por **R$ 177,40/mês**, ao lado do 500 Mega de R$ 119,90. Inclui escolha entre
-licença do HUB de 6 IAs e WatchTV, 15 GB de dados móveis, ligações ilimitadas,
-WhatsApp, Google Maps e Waze livres. Mantém as velocidades do 500 Mega existente
-(500 Mbps de download e 250 Mbps de upload). Cada card guarda sua própria escolha
-de benefício em `selectedOptions[plan.id]`. A contratação identifica
-`500-telefonia-streaming` ou `500-telefonia-ia` no rastreamento e inclui o nome
-do pacote e o benefício escolhido na mensagem de WhatsApp.
+Atualização de 11/12/2026: o pacote fixo `500-telefonia` de R$ 177,40 foi retirado.
+Os quatro planos residenciais agora permitem montar um orçamento com quantidades
+independentes de roteador extra, HUB de IA e câmera Wi-Fi. Os benefícios inclusos
+permanecem no preço-base; as quantidades representam unidades adicionais.
+
+Fonte dos adicionais, franquias móveis e cálculo: `src/app/shared/model/plan-quote.ts`.
+Os valores são armazenados em centavos para somar mensalidades sem arredondamento
+intermediário. O 750 Mbps usa R$ 20,00 por roteador/câmera; os demais usam R$ 25,00.
+O HUB de IA adicional custa R$ 30,00 por licença em todos os planos, inclusive
+na chamada da seção de benefícios e na mensagem de WhatsApp correspondente.
+
+Os cards têm a mesma altura. O botão “Adicionais e telefonia” abre um dropdown
+compacto junto ao botão, sem expandir o card nem bloquear a página. As quantidades começam zeradas;
+as alterações atualizam o orçamento imediatamente. Concluir, fechar ou pressionar
+Escape mantém as escolhas para reabrir o dropdown ou enviar o orçamento.
+Um clique fora também fecha o painel. O posicionamento se adapta ao espaço
+acima ou abaixo do botão, com rolagem interna para acessar todos os serviços.
+Ao selecionar extras, o card mostra um resumo compacto abaixo do botão, com
+serviços, quantidades, franquia móvel e portabilidade. O resumo acompanha as
+alterações e desaparece ao limpar a seleção, sem exibir tarifas móveis individuais.
+A telefonia tem seletor com/sem portabilidade, escolha de franquia e quantidade
+de linhas. Ao mudar a portabilidade, a faixa de preço é mantida e a franquia muda
+conforme a tabela cadastrada. Selecionar um plano móvel inicia com uma linha;
+escolher “Não incluir telefonia” zera as linhas. O botão Limpar remove os extras
+e a telefonia, preservando o benefício incluso escolhido no plano de 500 Mbps.
+
+A interface mostra os preços unitários dos adicionais e o total mensal, **sem
+exibir valores individuais dos planos móveis** (nem nas opções, nem nos rótulos
+acessíveis). O WhatsApp recebe plano, benefício incluso, adicionais e quantidades,
+franquia/portabilidade e total, sem discriminar o preço da telefonia.
+O JSON-LD mantém os preços-base; os orçamentos não alteram os dados do catálogo.
+As configurações ficam separadas por card durante a página atual.
 
 Validação focada: `node tools/performance/plans.mjs /tmp/splink-plans`.
 

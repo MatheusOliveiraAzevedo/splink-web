@@ -146,8 +146,8 @@ try {
       check(decodeURIComponent(await page.evaluate(() => window.__opened.at(-1))).includes('IA — HUB de 6 IAs'), 'IA option missing');
       check(await page.evaluate(() => window.dataLayer.filter(e => e.event === 'whatsapp_click').at(-1).plan_id === '500-ia'), 'IA tracking option missing');
       const products = await page.$eval('#plans-structured-data', el => JSON.parse(el.textContent)['@graph']);
-      check(JSON.stringify(products.map(p => p.offers?.price ?? null)) === JSON.stringify(['84.90', '99.90', '119.90', '177.40', '145.00', null]), 'Incorrect plan prices');
-      check(products.length === 6 && !products.some(p => /Giga/.test(p.name)), 'Incorrect plan catalog');
+      check(JSON.stringify(products.map(p => p.offers?.price ?? null)) === JSON.stringify(['84.90', '99.90', '119.90', '145.00', null]), 'Incorrect plan prices');
+      check(products.length === 5 && !products.some(p => /Giga/.test(p.name)), 'Incorrect plan catalog');
       check(await page.$eval('.plan-card .plan-benefits', el => el.textContent.trim() === ''), '170 Mbps must leave SVA blank');
       await page.$eval('.plan-card--highlight', el => el.scrollIntoView({ block: 'start' }));
       await pause(600);

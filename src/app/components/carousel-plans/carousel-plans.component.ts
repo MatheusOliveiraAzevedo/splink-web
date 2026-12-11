@@ -4,11 +4,13 @@ import { includedInAllPlans, Plan, plans, configurationCarrousel } from '../../s
 import { GeneralUtils } from '../../shared/generalutils';
 import { CarouselModule } from 'primeng/carousel';
 import { CarouselTouchDirectionDirective } from './carousel-touch-direction.directive';
+import { PlanConfiguratorComponent } from './plan-configurator.component';
+import { PlanConfiguration, calculatePlanQuote, createPlanConfiguration, quoteWhatsAppMessage } from '../../shared/model/plan-quote';
 
 @Component({
   selector: 'app-carousel-plans',
   standalone: true,
-  imports: [CarouselModule, CurrencyPipe, CarouselTouchDirectionDirective],
+  imports: [CarouselModule, CurrencyPipe, CarouselTouchDirectionDirective, PlanConfiguratorComponent],
   templateUrl: './carousel-plans.component.html',
   styleUrl: './carousel-plans.component.scss'
 })
@@ -18,6 +20,9 @@ export class CarouselPlansComponent implements OnInit, OnDestroy {
   plans = plans;
   included = includedInAllPlans;
   selectedOptions: Record<string, string> = {};
+  configurations: Record<string, PlanConfiguration> = Object.fromEntries(
+    plans.filter(plan => plan.type === 'residential').map(plan => [plan.id, createPlanConfiguration()]),
+  );
   generalUtils = new GeneralUtils;
   responsiveOptions = configurationCarrousel;
 
@@ -55,10 +60,17 @@ export class CarouselPlansComponent implements OnInit, OnDestroy {
     this.structuredData?.remove();
   }
 
+  totalPrice(plan: Plan): number {
+    return calculatePlanQuote(plan, this.configurations[plan.id]).totalCents / 100;
+  }
+
   goToWhatsApp(plan: Plan) {
     const selectedOption = this.selectedOptions[plan.id] ?? plan.options?.[0]?.id;
     const option = plan.options?.find(option => option.id === selectedOption);
     const chosenPlan = option ? { id: `${plan.id}-${option.id}`, name: `${plan.name} (${option.label})` } : plan;
-    this.generalUtils.abrirWhatsApp({ position: 'plans', plan: chosenPlan });
+    const message = plan.price !== null
+      ? quoteWhatsAppMessage(chosenPlan.name, calculatePlanQuote(plan, this.configurations[plan.id]))
+      : undefined;
+    this.generalUtils.abrirWhatsApp({ position: 'plans', plan: chosenPlan }, message);
   }
 }

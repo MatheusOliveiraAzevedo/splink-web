@@ -26,6 +26,12 @@ describe('WhatsApp and tracking', () => {
     expect(target.dataLayer).toEqual([]);
   });
 
+  it('uses the current IA license price for standalone contact', () => {
+    const message = new URL(utils.criarLinkWhatsApp({ position: 'ai_hub' })).searchParams.get('text')!;
+    expect(message).toContain('R$ 30,00');
+    expect(message).not.toContain('29,90');
+  });
+
   it('clears plan context on the next generic click', () => {
     utils.registrarCliqueWhatsApp({ position: 'plans', plan: { id: '500', name: '500 Mega' } });
     utils.registrarCliqueWhatsApp({ position: 'footer' });

@@ -1,4 +1,4 @@
-// Check the new bundle and independent choices; never contact WhatsApp.
+// Check independent quotes and dropdown customization; never contact WhatsApp.
 import puppeteer from 'puppeteer-core';
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -14,7 +14,7 @@ try {
     const page = await browser.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.setViewport({ width, height: 900, isMobile: width < 1000, hasTouch: width < 1000 });
+    await page.setViewport({ width, height: width === 320 ? 568 : 900, isMobile: width < 1000, hasTouch: width < 1000 });
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
     await page.evaluateOnNewDocument(() => {
       localStorage.setItem('cookiePreferences', 'accepted');
@@ -44,38 +44,157 @@ try {
       });
       await page.$eval(`[data-plan-id="${id}"]`, card => card.scrollIntoView({ block: 'center', behavior: 'instant' }));
     };
+    const setQuantity = async (id, value) => {
+      await page.waitForFunction(id => !document.getElementById(id).disabled, {}, id);
+      await page.$eval('#' + id, (input, value) => {
+        input.value = String(value);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }, value);
+    };
+    const openConfiguration = async id => {
+      await goToPlan(id);
+      const card = `[data-plan-id="${id}"]`;
+      if (!await page.$eval(`${card} [popover]`, panel => panel.matches(':popover-open'))) await page.click(`${card} .configurator-trigger`);
+      await page.waitForSelector(`${card} :popover-open`);
+      await page.waitForFunction(id => !!document.querySelector(`[data-plan-id="${id}"] [popover]`).style.left, {}, id);
+      return card;
+    };
+    const closeConfiguration = async id => {
+      await page.click(`[data-plan-id="${id}"] .configurator__done`);
+      await page.waitForFunction(id => !document.querySelector(`[data-plan-id="${id}"] [popover]`).matches(':popover-open'), {}, id);
+    };
+    const checkTotal = async (id, text) => {
+      await page.waitForFunction(({ id, text }) => document.querySelector(`[data-plan-id="${id}"] .plan-price__value`).textContent.includes(text), {}, { id, text });
+      assert((await page.$eval(`[data-plan-id="${id}"] .configurator__total`, element => element.textContent)).includes(text));
+    };
+    const capture = async (id, suffix = '') => {
+      await page.waitForFunction(id => {
+        const panel = document.querySelector(`[data-plan-id="${id}"] [popover]`);
+        const rect = panel.getBoundingClientRect();
+        const close = panel.querySelector('.configurator__close').getBoundingClientRect();
+        const done = panel.querySelector('.configurator__done').getBoundingClientRect();
+        const anchor = panel.parentElement.querySelector('.configurator-trigger').getBoundingClientRect();
+        const expectedLeft = Math.max(12, Math.min(anchor.left, innerWidth - rect.width - 12));
+        return rect.top >= 0 && rect.bottom <= innerHeight && rect.left >= 0 && rect.right <= innerWidth
+          && Math.abs(rect.left - expectedLeft) < 6
+          && Math.min(Math.abs(rect.top - anchor.bottom - 6), Math.abs(anchor.top - rect.bottom - 6)) < 6
+          && panel.contains(document.elementFromPoint(close.x + close.width / 2, close.y + close.height / 2))
+          && panel.contains(document.elementFromPoint(done.x + done.width / 2, done.y + done.height / 2));
+      }, { timeout: 5000 }, id);
+      await page.screenshot({ path: `${output}/quote-${id}-${width}${suffix}.png` });
+    };
+    assert.equal(await page.$('[data-plan-id="500-telefonia"]'), null, 'Retired bundle is still shown');
+    const products = await page.$eval('#plans-structured-data', script => JSON.parse(script.textContent)['@graph']);
+    assert.deepEqual(products.map(product => product.offers?.price ?? null), ['84.90', '99.90', '119.90', '145.00', null]);
+    assert.equal(await page.$$eval('app-plan-configurator', elements => elements.length), 4);
+
+    const cardHeights = () => page.$$eval('app-carousel-plans .plan-card', cards => cards.map(card => card.getBoundingClientRect().height));
+    const originalHeights = await cardHeights();
+    assert(Math.max(...originalHeights) - Math.min(...originalHeights) < 1, 'Cards have different heights');
     await goToPlan('500');
     await page.select('#plan-option-500', 'ia');
-    await goToPlan('500-telefonia');
-    assert.equal(await page.$eval('#plan-option-500-telefonia', select => select.value), 'streaming');
-    const card = '[data-plan-id="500-telefonia"]';
-    const content = await page.$eval(card, element => element.textContent);
-    for (const text of ['177,40', '500', 'HUB de 6 IAs', 'WatchTV', '15 GB', 'Ligações ilimitadas', 'WhatsApp livre', 'Google Maps livre', 'Waze livre']) {
-      assert(content.includes(text), `Bundle is missing ${text}`);
-    }
-    await page.click(`${card} .btn-plan`);
-    const message = await page.evaluate(() => new URL(window.__opened.at(-1)).searchParams.get('text'));
-    assert(message.includes('500 Mega + Telefonia (Streaming — WatchTV)'));
-    await page.select('#plan-option-500-telefonia', 'ia');
-    await goToPlan('500');
-    await page.select('#plan-option-500', 'streaming');
-    await goToPlan('500-telefonia');
-    assert.equal(await page.$eval('#plan-option-500-telefonia', select => select.value), 'ia', 'Changing the base plan changed the mobile bundle');
+    const card = await openConfiguration('500');
+    assert.deepEqual(await cardHeights(), originalHeights, 'Opening a dropdown changed the card heights');
+    assert(await page.$eval(`${card} [popover]`, panel => !panel.matches(':modal')), 'Dropdown must not be modal');
+    assert.notEqual(await page.evaluate(() => getComputedStyle(document.body).overflow), 'hidden', 'Dropdown blocked page scrolling');
+    await setQuantity('extra-500-router', 2);
+    await setQuantity('extra-500-ai', 1);
+    await setQuantity('extra-500-camera', 1);
+    await checkTotal('500', '224,90');
+    const withoutOptions = await page.$$eval('#mobile-plan-500 option', options => options.map(option => option.textContent.trim()));
+    assert.deepEqual(withoutOptions, ['Não incluir telefonia', '3 GB', '5 GB', '10 GB', '15 GB', '25 GB']);
+    await page.select('#mobile-plan-500', 'mobile-1');
+    await checkTotal('500', '266,40');
+    assert.equal(await page.$eval('#mobile-quantity-500', input => input.value), '1');
+    await page.select('#portability-500', 'with');
+    await page.waitForFunction(() => document.querySelector('#mobile-plan-500 option:last-child').textContent.trim() === '30 GB');
+    assert.deepEqual(await page.$$eval('#mobile-plan-500 option', options => options.map(option => option.textContent.trim())), ['Não incluir telefonia', '5 GB', '8 GB', '15 GB', '20 GB', '30 GB']);
+    await checkTotal('500', '266,40');
+    await page.select('#mobile-plan-500', 'mobile-3');
+    await setQuantity('mobile-quantity-500', 2);
+    await checkTotal('500', '339,90');
+    const plus = `${card} app-quantity-selector:has(#mobile-quantity-500) button:last-child`;
+    if (width < 1000) await page.tap(plus); else await page.click(plus);
+    await checkTotal('500', '397,40');
+    await page.click(`${card} app-quantity-selector:has(#mobile-quantity-500) button:first-child`);
+    await checkTotal('500', '339,90');
+    assert(!(await page.$eval(`${card} fieldset:nth-of-type(2)`, element => element.textContent)).includes('R$'), 'Mobile unit prices leaked into the interface');
+    await capture('500');
+    await closeConfiguration('500');
+    const selectedItems = await page.$eval(`${card} .configurator-selection`, element => element.textContent.replace(/\s+/g, ' '));
+    for (const text of ['2 × Roteador extra', '1 × HUB de IA', '1 × Câmera Wi-Fi', '2 linhas de 15 GB', 'com portabilidade']) assert(selectedItems.includes(text), `Missing card item: ${text}`);
+    assert(!selectedItems.includes('R$'), 'Card summary exposed individual mobile prices');
+    assert.equal(await page.$('[data-plan-id="750"] .configurator-selection'), null, 'Summary appeared on an unconfigured plan');
+    const selectedHeights = await cardHeights();
+    assert(Math.max(...selectedHeights) - Math.min(...selectedHeights) < 1, 'Selected items made card heights unequal');
+    await page.screenshot({ path: `${output}/selected-items-${width}.png` });
     await page.click(`${card} .btn-plan`);
     const checkout = await page.evaluate(() => ({
       message: new URL(window.__opened.at(-1)).searchParams.get('text'),
       event: window.dataLayer.filter(event => event.event === 'whatsapp_click').at(-1),
     }));
-    assert(checkout.message.includes('500 Mega + Telefonia (IA — HUB de 6 IAs)'));
-    assert.equal(checkout.event.plan_id, '500-telefonia-ia');
-    const product = await page.$eval('#plans-structured-data', script => JSON.parse(script.textContent)['@graph'].find(product => product.name === '500 Mega + Telefonia – SP-Link'));
-    assert.equal(product.offers.price, '177.40');
-    assert.equal(product.offers.priceCurrency, 'BRL');
+    for (const text of ['500 Mega (IA — HUB de 6 IAs)', '2 × Roteador extra', '1 × HUB de IA', '1 × Câmera Wi-Fi', '2 linhas de 15 GB, com portabilidade', 'Total mensal estimado: R$ 339,90', 'Origem no site: seção de planos.']) assert(checkout.message.includes(text), `Missing quote detail: ${text}`);
+    assert(!checkout.message.includes('57,50'), 'Mobile unit price leaked into WhatsApp');
+    assert.equal(checkout.event.plan_id, '500-ia');
+    await openConfiguration('500');
+    await checkTotal('500', '339,90');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('[data-plan-id="500"] [popover]').matches(':popover-open'));
+    assert(await page.$eval(`${card} .configurator-trigger`, trigger => trigger === document.activeElement), 'Focus was not returned to the card');
+    assert.notEqual(await page.evaluate(() => getComputedStyle(document.body).overflow), 'hidden', 'Background scrolling stayed blocked');
+
+    await openConfiguration('500');
+    await page.mouse.click(width - 3, 3);
+    await page.waitForFunction(() => !document.querySelector('[data-plan-id="500"] [popover]').matches(':popover-open'));
+    await checkTotal('500', '339,90');
+
+    const premiumCard = await openConfiguration('750');
+    await checkTotal('750', '145,00');
+    assert.deepEqual(await page.$$eval(`${premiumCard} .service-row label small`, prices => prices.map(price => price.textContent.replace(/\s+/g, ' ').trim())), ['R$ 20,00', 'R$ 30,00', 'R$ 20,00']);
+    await setQuantity('extra-750-router', 2);
+    await setQuantity('extra-750-ai', 1);
+    await setQuantity('extra-750-camera', 1);
+    await checkTotal('750', '235,00');
+    await page.select('#portability-750', 'with');
+    await page.select('#mobile-plan-750', 'mobile-3');
+    await setQuantity('mobile-quantity-750', 2);
+    await checkTotal('750', '350,00');
+    assert((await page.$eval(`${card} .plan-price__value`, element => element.textContent)).includes('339,90'), 'Changing 750 affected 500');
+    await capture('750');
+    await page.click(`${premiumCard} .configurator__reset`);
+    await checkTotal('750', '145,00');
+    assert.equal(await page.$eval('#mobile-quantity-750', input => input.value), '0');
+    assert.equal(await page.$(`${premiumCard} .configurator-selection`), null, 'Reset kept the card summary');
+    assert.equal(await page.$eval('#mobile-quantity-750', input => input.disabled), true);
+    assert.equal(await page.$eval('#extra-750-router', input => input.value), '0');
+    await closeConfiguration('750');
+
+    for (const [id, base, total] of [['170', '84,90', '109,90'], ['250', '99,90', '124,90']]) {
+      const standardCard = await openConfiguration(id);
+      await checkTotal(id, base);
+      assert.deepEqual(await page.$$eval(`${standardCard} .service-row label small`, prices => prices.map(price => price.textContent.replace(/\s+/g, ' ').trim())), ['R$ 25,00', 'R$ 30,00', 'R$ 25,00']);
+      await setQuantity(`extra-${id}-router`, 1);
+      await checkTotal(id, total);
+      await setQuantity(`extra-${id}-router`, -5);
+      await checkTotal(id, base);
+      assert.equal(await page.$eval(`#extra-${id}-router`, input => input.value), '0');
+      await closeConfiguration(id);
+    }
+    if (width === 390) {
+      await page.$eval('.theme-toggle', button => button.click());
+      await openConfiguration('500');
+      await checkTotal('500', '339,90');
+      await capture('500', '-dark');
+      await closeConfiguration('500');
+    }
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Page has horizontal overflow');
-    assert(await page.$eval(card, element => element.scrollWidth <= element.clientWidth + 1), 'Bundle card has horizontal overflow');
-    await (await page.$(`.plan-slide:has(${card})`)).screenshot({ path: `${output}/500-telefonia-${width}.png` });
+    assert(await page.$$eval('app-plan-configurator', elements => elements.every(element => element.scrollWidth <= element.clientWidth + 1)), 'Configurator has horizontal overflow');
+    const finalProducts = await page.$eval('#plans-structured-data', script => JSON.parse(script.textContent)['@graph']);
+    assert.deepEqual(finalProducts, products, 'Quotes changed the base-price schema');
     assert.deepEqual(errors, []);
-    results.push({ width, bundlePrice: 177.4, independentChoices: true, whatsapp: true, structuredPrice: true, passed: true });
+    const finalHeights = await cardHeights();
+    assert(Math.max(...finalHeights) - Math.min(...finalHeights) < 1, 'Customization made card heights unequal');
+    results.push({ width, equalCardHeights: true, dropdown: true, keyboardCloseAndFocus: true, retiredBundleRemoved: true, independentQuotes: true, portability: true, hiddenMobilePrices: true, quantityButtons: true, discounted750: true, whatsapp: true, reset: true, passed: true });
     console.log(JSON.stringify(results.at(-1)));
     await page.close();
   }

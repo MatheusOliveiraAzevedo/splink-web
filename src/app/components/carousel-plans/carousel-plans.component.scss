@@ -86,21 +86,6 @@ p-carousel {
     box-shadow: 0 4px 12px rgba(4, 109, 93, .3);
 }
 
-.plan-card[data-plan-id='500-telefonia'] {
-    padding-top: 2.5rem;
-
-    .plan-badge {
-        top: -1.25rem;
-        max-width: calc(100% - 1rem);
-        border: 2px solid #fff;
-        padding: .45rem 1.2rem;
-        font-size: clamp(1rem, 1.2vw, 1.125rem);
-        font-weight: 700;
-        line-height: 1.35;
-        box-shadow: 0 6px 16px rgba(4, 109, 93, .35);
-    }
-}
-
 .plan-name {
     display: flex;
     align-items: baseline;
@@ -330,3 +315,6 @@ p-carousel {
 @media (prefers-reduced-motion: reduce) {
     .plan-card, .btn-plan { transition: none; }
 }
+
+.plan-price { flex-wrap: wrap; }
+.plan-price__label { flex-basis: 100%; margin-bottom: .5rem; font-size: .875rem; font-weight: 400; color: var(--theme-muted); }

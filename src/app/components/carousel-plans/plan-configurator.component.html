@@ -1,0 +1,80 @@
+<button #configurationTrigger type="button" class="configurator-trigger" [class.configurator-trigger--selected]="hasExtras"
+  aria-haspopup="dialog" [attr.aria-controls]="'configuration-panel-' + plan.id" [attr.aria-expanded]="isOpen"
+  [attr.popovertarget]="'configuration-panel-' + plan.id"
+  [attr.aria-label]="'Personalizar adicionais e telefonia do plano ' + plan.name">
+  <span>Adicionais e telefonia<small>{{ hasExtras ? 'Configurado · Editar' : 'Opcional · Personalizar' }}</small></span>
+  <i class="bi bi-chevron-down" aria-hidden="true"></i>
+</button>
+
+@if (hasExtras) {
+  @let selected = quote;
+  <section class="configurator-selection" [attr.aria-label]="'Itens adicionados ao plano ' + plan.name">
+    <p>Adicionados ao plano</p>
+    <ul>
+      @for (service of selected.additionalServices; track service.id) {
+        <li>{{ service.quantity }} × {{ service.label }}</li>
+      }
+      @if (selected.mobile; as mobile) {
+        <li>{{ mobile.quantity }} {{ mobile.quantity === 1 ? 'linha' : 'linhas' }} de {{ mobile.dataGb }} GB
+          · {{ mobile.portability === 'with' ? 'com' : 'sem' }} portabilidade</li>
+      }
+    </ul>
+  </section>
+}
+
+<div #configurationPanel popover="auto" role="dialog" class="configurator-panel" [id]="'configuration-panel-' + plan.id"
+  [attr.aria-labelledby]="'configuration-title-' + plan.id" (beforetoggle)="onBeforeToggle($event)" (toggle)="positionPanel()">
+  <header class="configurator__header">
+    <div>
+      <h3 [id]="'configuration-title-' + plan.id">Personalizar {{ plan.name }}</h3>
+    </div>
+    <button type="button" class="configurator__close" [attr.aria-label]="'Fechar personalização do plano ' + plan.name" (click)="close()">×</button>
+  </header>
+  <div class="configurator__body">
+    <fieldset>
+      <legend>Serviços adicionais</legend>
+      <p class="configurator__hint">Valores mensais por unidade. Some apenas as quantidades extras.</p>
+      @for (service of services; track service.id) {
+        <div class="service-row">
+          <label [for]="'extra-' + plan.id + '-' + service.id">
+            {{ service.label }}
+            <small>{{ servicePrice(service) | currency:'BRL' }}</small>
+          </label>
+          <app-quantity-selector [inputId]="'extra-' + plan.id + '-' + service.id" [label]="service.label + ' no ' + plan.name"
+            [value]="configuration.additionalQuantities[service.id]" (valueChange)="setAdditional(service.id, $event)"></app-quantity-selector>
+        </div>
+      }
+    </fieldset>
+
+    <fieldset>
+      <legend>Telefonia móvel</legend>
+      <label [for]="'portability-' + plan.id">Portabilidade</label>
+      <select class="form-select" [id]="'portability-' + plan.id" [value]="configuration.portability" (change)="setPortability($any($event.target).value)">
+        <option value="without">Sem portabilidade</option>
+        <option value="with">Com portabilidade</option>
+      </select>
+      <label [for]="'mobile-plan-' + plan.id">Plano de dados por linha</label>
+      <select class="form-select" [id]="'mobile-plan-' + plan.id" [value]="configuration.mobilePlanId" (change)="setMobilePlan($any($event.target).value)">
+        <option value="">Não incluir telefonia</option>
+        @for (mobile of mobilePlans; track mobile.id) {
+          <option [value]="mobile.id">{{ configuration.portability === 'with' ? mobile.withGb : mobile.withoutGb }} GB</option>
+        }
+      </select>
+      <div class="service-row mobile-quantity">
+        <label [for]="'mobile-quantity-' + plan.id">Quantidade de linhas</label>
+        <app-quantity-selector [inputId]="'mobile-quantity-' + plan.id" [label]="'linhas de telefonia no ' + plan.name"
+          [value]="configuration.mobileQuantity" [disabled]="!configuration.mobilePlanId" (valueChange)="setMobileQuantity($event)"></app-quantity-selector>
+      </div>
+    </fieldset>
+
+    @if (hasExtras) {
+      <button type="button" class="configurator__reset" (click)="reset()">Limpar adicionais e telefonia</button>
+    }
+  </div>
+  <footer class="configurator__footer">
+    <div class="configurator__total" aria-live="polite" aria-atomic="true">
+      <span>Total mensal estimado</span><strong>{{ quote.totalCents / 100 | currency:'BRL' }}</strong>
+    </div>
+    <button type="button" class="configurator__done" (click)="close()">Concluir</button>
+  </footer>
+</div>

@@ -1,8 +1,9 @@
 import type { WhatsAppPosition } from '../generalutils';
+import { AI_HUB_MONTHLY_CENTS, formatMonthlyPrice } from './plan-quote';
 
 /**
  * Fonte única dos planos exibidos no site.
- * Para atualizar preço, velocidade ou condição comercial, altere apenas este arquivo.
+ * Preços-base e condições ficam aqui; adicionais e telefonia ficam em plan-quote.ts.
  * Os dados estruturados para buscadores são derivados desta mesma fonte.
  */
 
@@ -36,7 +37,7 @@ export const plans: Plan[] = [
     download: 170,
     upload: 85,
     price: 84.9,
-    description: 'Internet para o dia a dia, apenas com a velocidade contratada.',
+    description: 'Internet para o dia a dia, com a liberdade de personalizar.',
     benefits: [],
     type: 'residential',
   },
@@ -60,28 +61,6 @@ export const plans: Plan[] = [
     badge: 'Plano em destaque',
     description: 'Você escolhe: streaming com WatchTV ou HUB de 6 IAs.',
     benefits: ['Um benefício à sua escolha, pelo mesmo valor'],
-    options: [
-      { id: 'streaming', label: 'Streaming — WatchTV' },
-      { id: 'ia', label: 'IA — HUB de 6 IAs' },
-    ],
-    type: 'residential',
-  },
-  {
-    id: '500-telefonia',
-    name: '500 Mega + Telefonia',
-    download: 500,
-    upload: 250,
-    price: 177.4,
-    badge: 'Internet + Telefonia',
-    description: 'Internet residencial com telefonia móvel no mesmo plano.',
-    benefits: [
-      'Licença do HUB de 6 IAs ou WatchTV à sua escolha',
-      '15 GB de dados em telefonia móvel',
-      'Ligações ilimitadas',
-      'WhatsApp livre',
-      'Google Maps livre',
-      'Waze livre',
-    ],
     options: [
       { id: 'streaming', label: 'Streaming — WatchTV' },
       { id: 'ia', label: 'IA — HUB de 6 IAs' },
@@ -139,7 +118,7 @@ export const serviceCards: ServiceCard[] = [
     title: 'HUB de IAs',
     position: 'ai_hub',
     highlight: 'ChatGPT, Claude, Gemini, Grok, DeepSeek e Mistral',
-    text: 'ChatGPT, Claude, Gemini, Grok, DeepSeek e Mistral. Adicione uma licença em qualquer plano por R$ 29,90 a mais na sua fatura mensal.',
+    text: `ChatGPT, Claude, Gemini, Grok, DeepSeek e Mistral. Adicione uma licença em qualquer plano por ${formatMonthlyPrice(AI_HUB_MONTHLY_CENTS)} a mais na sua fatura mensal.`,
   },
 ];
 

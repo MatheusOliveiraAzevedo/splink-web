@@ -1,0 +1,179 @@
+:host {
+    display: block;
+    margin-bottom: 1rem;
+}
+
+.configurator-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    width: 100%;
+    min-height: 64px;
+    padding: .7rem;
+    border: 1px solid var(--theme-border);
+    border-radius: .85rem;
+    text-align: left;
+    font-size: 1rem;
+    color: var(--theme-accent);
+    background: var(--theme-surface);
+}
+
+.configurator-trigger--selected { border-color: var(--theme-accent); }
+.configurator-trigger small {
+    display: block;
+    margin-top: .2rem;
+    font-size: .875rem;
+    color: var(--theme-muted);
+}
+
+.configurator-panel {
+    position: fixed;
+    inset: auto;
+    width: min(340px, calc(100vw - 24px));
+    max-width: none;
+    max-height: min(440px, calc(100dvh - 24px));
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--theme-border);
+    border-radius: .85rem;
+    color: var(--theme-text);
+    background: var(--theme-surface);
+    box-shadow: 0 8px 28px #0003;
+    overflow: hidden;
+}
+.configurator-panel:popover-open {
+    display: flex;
+    flex-direction: column;
+}
+.configurator-panel::backdrop { background: transparent; pointer-events: none; }
+
+.configurator__header,
+.configurator__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .5rem .75rem;
+    flex-shrink: 0;
+}
+.configurator__header { border-bottom: 1px solid var(--theme-border); }
+.configurator__header h3 { margin: 0; font-size: 1rem; }
+.configurator__close {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--theme-border);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--theme-text);
+    font-size: 1.75rem;
+    line-height: 1;
+}
+
+.configurator__body {
+    display: grid;
+    gap: 1.1rem;
+    padding: .75rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+legend {
+    float: none;
+    width: auto;
+    margin: 0 0 .4rem;
+    font-size: 1rem;
+    font-weight: 700;
+}
+.configurator__hint {
+    color: var(--theme-muted);
+    font-size: .875rem;
+    line-height: 1.4;
+    margin: 0 0 .75rem;
+}
+.service-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .5rem;
+    align-items: center;
+    margin-top: .75rem;
+}
+label {
+    display: block;
+    font-size: 1rem;
+    line-height: 1.3;
+}
+label small {
+    display: block;
+    margin-top: .25rem;
+    color: var(--theme-muted);
+    font-size: .875rem;
+    line-height: 1.4;
+}
+.form-select {
+    margin: .4rem 0 .85rem;
+    font-size: 1rem;
+    min-height: 44px;
+}
+.mobile-quantity { margin-top: 0; }
+.configurator__footer {
+    flex-wrap: wrap;
+    border-top: 1px solid var(--theme-border);
+}
+.configurator__total {
+    display: grid;
+    gap: .25rem;
+    font-size: .875rem;
+}
+.configurator__total strong {
+    color: var(--theme-accent);
+    font-size: 1.2rem;
+}
+.configurator__done {
+    min-height: 44px;
+    padding: .6rem 1rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--theme-accent);
+    color: var(--theme-bg);
+    font-size: 1rem;
+    font-weight: 700;
+}
+.configurator__reset {
+    grid-column: 1 / -1;
+    justify-self: start;
+    min-height: 44px;
+    padding: .3rem 0;
+    border: 0;
+    background: transparent;
+    color: var(--theme-accent);
+    font-size: .875rem;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+button:focus-visible {
+    outline: 3px solid var(--theme-accent);
+    outline-offset: 3px;
+}
+.configurator-trigger[aria-expanded="true"] i { transform: rotate(180deg); }
+
+.configurator-selection {
+    margin-top: .6rem;
+    padding: .65rem .75rem;
+    border-radius: .65rem;
+    background: color-mix(in srgb, var(--theme-accent) 7%, var(--theme-surface));
+    color: var(--theme-text);
+    font-size: .875rem;
+    line-height: 1.4;
+
+    p { margin: 0 0 .35rem; font-weight: 700; }
+    ul { display: grid; gap: .25rem; margin: 0; padding: 0; list-style: none; }
+    li { overflow-wrap: anywhere; }
+}

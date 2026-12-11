@@ -1,7 +1,7 @@
 <section class="container-max px-3 px-sm-4" aria-labelledby="plans-title">
     <header class="text-center text-white mb-4 mb-lg-5">
         <h2 id="plans-title" class="fw-bold mb-2">Escolha o plano ideal para a sua casa</h2>
-        <p class="m-0 fs-5 brand-subtitle">Fibra óptica 100% própria. Compare as velocidades e os benefícios de cada plano.</p>
+        <p class="m-0 fs-5 brand-subtitle">Escolha sua internet e monte o pacote com serviços adicionais e telefonia móvel.</p>
     </header>
 
     <p-carousel appCarouselTouchDirection [value]="plans" [numVisible]="3" [numScroll]="1" [circular]="false" [responsiveOptions]="responsiveOptions" [showIndicators]="true"
@@ -34,8 +34,9 @@
 
                         <p class="plan-price">
                             @if (item.price !== null) {
+                                <span class="plan-price__label">Total mensal estimado</span>
                                 <span class="plan-price__currency">R$</span>
-                                <span class="plan-price__value">{{ item.price | currency:'BRL':'':'1.2-2' }}</span>
+                                <span class="plan-price__value">{{ totalPrice(item) | currency:'BRL':'':'1.2-2' }}</span>
                                 <span class="plan-price__period">/mês</span>
                             } @else {
                                 <span class="plan-price__consult">Sob consulta</span>
@@ -57,11 +58,13 @@
                                 }
                             </select>
                         }
+                        <app-plan-configurator [plan]="item" [configuration]="configurations[item.id]"
+                            (configurationChange)="configurations[item.id] = $event"></app-plan-configurator>
                         <p class="plan-included">
                             {{ included.equipment }}<br>
                             {{ included.installation }} · {{ included.loyalty }}
                         </p>
-                        <button type="button" class="btn-plan mt-auto" [attr.aria-label]="'Consultar contratação do plano ' + item.name" (click)="goToWhatsApp(item)">
+                        <button type="button" class="btn-plan mt-auto" [attr.aria-label]="'Quero contratar o plano ' + item.name" (click)="goToWhatsApp(item)">
                             {{ item.price !== null ? 'Quero contratar!' : 'Consultar valor' }}
                         </button>
                     </article>
