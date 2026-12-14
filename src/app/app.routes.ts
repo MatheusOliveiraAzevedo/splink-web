@@ -28,6 +28,11 @@ export const routes: Routes = [
       data: {title: 'SP-Link - Politica de direito dos titulares'}
     },
     {
+      path: 'regras-black-friday',
+      loadComponent: () => import('./pages/black-friday-rules/black-friday-rules.component').then(m => m.BlackFridayRulesComponent),
+      data: {title: 'SP-Link - Regras da Black Friday', description: 'Confira as regras da campanha de indicação da Black November da SP-Link, válida de 01 a 30 de novembro de 2026.'}
+    },
+    {
       path: 'erro-404',
       loadComponent: () => import('./pages/error-404/error-404.component').then(m => m.Error404Component),
       data: {title: 'SP-Link - Pagina não encontrada'}
