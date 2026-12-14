@@ -129,6 +129,26 @@ O mapa é uma referência e o cadastro de expansão não promete prazo ou atendi
 - Destino do currículo: `src/app/shared/services/contact-form.service.ts`.
   O responsável pela API precisa validar o recebimento real e a resposta de sucesso.
 
+### Arquivo do currículo
+
+Política do site em `src/app/shared/model/resume-upload.ts`: PDF, DOC e DOCX,
+até 5 MiB (exibidos como 5 MB no formulário). O arquivo não pode estar vazio.
+A verificação considera extensão, MIME declarado e indicadores do conteúdo:
+cabeçalho/final de PDF, contêiner DOC com marcador WordDocument ou diretório ZIP
+com as entradas esperadas de DOCX. DOCX com entrada `vbaProject.bin` é recusado.
+São verificações de formato, não uma análise antivírus nem validação completa
+de todos os recursos internos de documentos Office/PDF.
+
+Uma seleção inválida limpa o anexo anterior e bloqueia o envio. A verificação
+assíncrona de uma seleção antiga não substitui a seleção mais recente.
+O arquivo é validado novamente antes de codificar/enviar, com MIME canônico,
+preservando os campos e o destino da API existente.
+
+**Pendência no servidor:** o `doPost` atual do Apps Script não está neste
+repositório. A API deve aplicar as mesmas restrições e controles de abuso;
+validação no navegador não impede requisições diretas ao endpoint. Para alterar
+essa camada, é necessário revisar o handler existente e suas regras de armazenamento.
+
 ## Verificação após editar
 
 ```sh

@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-14",
+  "scope": "Validação do frontend local; todos os envios foram interceptados e simulados.",
+  "policy": {
+    "extensions": [
+      "pdf",
+      "doc",
+      "docx"
+    ],
+    "maxBytes": 5242880,
+    "emptyFilesAllowed": false,
+    "basicFormatChecks": true,
+    "malwareScanning": false
+  },
+  "unitTests": {
+    "passed": 20,
+    "failed": 0
+  },
+  "browserChecks": [
+    {
+      "width": 320,
+      "invalidTypesBlocked": true,
+      "oversizeBlocked": true,
+      "renamedFilesBlocked": true,
+      "validFormats": true,
+      "staleFileCleared": true,
+      "onlyMockedRequests": 3,
+      "passed": true
+    },
+    {
+      "width": 390,
+      "invalidTypesBlocked": true,
+      "oversizeBlocked": true,
+      "renamedFilesBlocked": true,
+      "validFormats": true,
+      "staleFileCleared": true,
+      "onlyMockedRequests": 3,
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "invalidTypesBlocked": true,
+      "oversizeBlocked": true,
+      "renamedFilesBlocked": true,
+      "validFormats": true,
+      "staleFileCleared": true,
+      "onlyMockedRequests": 3,
+      "passed": true
+    }
+  ],
+  "buildPassed": true,
+  "serverStatus": "Pendente. O doPost existente do Apps Script não foi fornecido nem alterado. O contrato e o destino atual do envio foram preservados.",
+  "limitations": [
+    "Checagens de assinatura/estrutura não garantem ausência de malware.",
+    "As regras precisam ser aplicadas novamente pelo endpoint real para proteger contra requisições diretas."
+  ]
+}

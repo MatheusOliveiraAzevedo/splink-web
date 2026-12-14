@@ -25,8 +25,10 @@
             </div>
             <div class="field">
                 <label for="curriculo">Currículo *</label>
-                <input class="form-control" type="file" id="curriculo" name="curriculo" formControlName="curriculo" (change)="onFileSelected($event)" required [attr.aria-invalid]="formWork.get('curriculo').invalid && formWork.get('curriculo').touched" aria-describedby="curriculo-error">
-                <span id="curriculo-error" class="field-error">@if (formWork.get('curriculo').invalid && formWork.get('curriculo').touched) { Anexe seu currículo. }</span>
+                <input class="form-control" type="file" id="curriculo" name="curriculo" [accept]="resumeAccept" (change)="onFileSelected($event)" [disabled]="isLoading" required
+                    [attr.aria-invalid]="formWork.get('curriculo').invalid && formWork.get('curriculo').touched" [attr.aria-busy]="isValidatingFile" aria-describedby="curriculo-help curriculo-error">
+                <p id="curriculo-help" class="field-help mb-1">{{ resumeHelp }}</p>
+                <span id="curriculo-error" class="field-error" aria-live="polite">@if (isValidatingFile) { Verificando arquivo… } @else if (fileError) { {{ fileError }} } @else if (formWork.get('curriculo').invalid && formWork.get('curriculo').touched) { Anexe seu currículo. }</span>
             </div>
             <div class="field field--wide">
                 <label for="obs">Observação (opcional)</label>
@@ -41,7 +43,7 @@
             </div>
         </div>
         <p class="field-help">Saiba como seus dados são tratados na <a href="/politica-de-privacidade">Política de privacidade</a>.</p>
-        <button type="submit" class="work-cta" [disabled]="isLoading" [attr.aria-busy]="isLoading">
+        <button type="submit" class="work-cta" [disabled]="isLoading || isValidatingFile" [attr.aria-busy]="isLoading || isValidatingFile">
             @if (isLoading) {
                 Enviando...
                 <span class="spinner-border spinner-border-sm align-middle ms-2" aria-hidden="true"></span>
