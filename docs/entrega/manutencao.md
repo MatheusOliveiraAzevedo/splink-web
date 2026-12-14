@@ -149,6 +149,41 @@ repositório. A API deve aplicar as mesmas restrições e controles de abuso;
 validação no navegador não impede requisições diretas ao endpoint. Para alterar
 essa camada, é necessário revisar o handler existente e suas regras de armazenamento.
 
+## Preferências de cookies
+
+O controle está em `src/app/shared/services/cookie-consent.service.ts`.
+GTM, Google Ads e Meta Pixel são inseridos somente após a aceitação. O
+`src/index.html` não contém carregamento antecipado dessas tags, nem pixels
+alternativos em `noscript`. Os IDs existentes das ferramentas foram preservados.
+
+A chave `cookiePreferences` do localStorage guarda `accepted` ou `rejected`.
+Quando esse armazenamento está bloqueado, o cookie essencial
+`splink_cookie_preference` guarda a escolha por até um ano. Na ausência de uma
+preferência válida, o marketing permanece bloqueado e o aviso solicita a escolha.
+Somente a aceitação dispensa a repetição do aviso. Após uma recusa, o aviso
+reaparece dois segundos após recarregar a página, mantendo o marketing bloqueado
+até uma aceitação explícita. Recusar fecha o aviso durante a visita atual.
+
+Os quatro sinais do Consent Mode V2 começam como `denied`: `analytics_storage`,
+`ad_storage`, `ad_user_data` e `ad_personalization`. Somente a aceitação os muda
+para `granted` e carrega as ferramentas. Eventos comerciais de
+`src/app/shared/generalutils.ts` não são enfileirados antes do consentimento.
+
+“Preferências de cookies”, no rodapé, permite revisar a escolha. Retirar uma
+aceitação salva a recusa, revoga o consentimento e recarrega a página para
+interromper scripts que já estavam em execução. O aviso informa a perda de dados
+ainda não enviados em formulários nesse recarregamento. Alterações pelo
+localStorage também são observadas nas outras abas abertas.
+
+A recusa limpa identificadores de marketing acessíveis ao site, preservando
+tema, sessionStorage e cookies de atendimento. Não é uma limpeza de todos os
+cookies do navegador. O atendimento Opa Suite permanece como integração funcional.
+Configurações remotas do contêiner GTM e dos fornecedores não são administradas
+por este código e precisam acompanhar a política definida pelo responsável.
+
+Validação local, com fornecedores simulados e sem enviar rastreamento real:
+`node tools/performance/cookie-consent.mjs /tmp/splink-cookie-consent`.
+
 ## Verificação após editar
 
 ```sh

@@ -1,4 +1,6 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { Subscription } from 'rxjs';
+import { CookieConsentService } from '../../shared/services/cookie-consent.service';
 
 @Component({
   selector: 'app-cookies',
@@ -8,19 +10,24 @@ import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/co
 export class CookiesComponent implements OnInit, OnDestroy {
 
   @ViewChild('modalCookies') modalCookies: ElementRef<HTMLDialogElement>;
+  readonly consent = inject(CookieConsentService);
   private openTimer?: ReturnType<typeof setTimeout>;
+  private preferencesSubscription?: Subscription;
 
   ngOnDestroy(): void {
     clearTimeout(this.openTimer);
+    this.preferencesSubscription?.unsubscribe();
     this.modalCookies?.nativeElement.close();
   }
 
   ngOnInit(): void {
+    this.preferencesSubscription = this.consent.preferencesRequested.subscribe(() => this.openModalCookies());
     this.checkCookiesShow();
   }
 
   checkCookiesShow() {
-    if (localStorage.getItem("cookiePreferences") === "accepted") {
+    clearTimeout(this.openTimer);
+    if (this.consent.preference() === 'accepted') {
       return;
     }
     this.openTimer = setTimeout(() => {
@@ -30,8 +37,9 @@ export class CookiesComponent implements OnInit, OnDestroy {
 
 
   openModalCookies() {
-    this.modalCookies.nativeElement.showModal();
-    this.modalCookies.nativeElement.querySelector<HTMLButtonElement>('#save-preferences')?.focus({ preventScroll: true });
+    clearTimeout(this.openTimer);
+    if (!this.modalCookies.nativeElement.open) this.modalCookies.nativeElement.showModal();
+    this.modalCookies.nativeElement.querySelector<HTMLElement>('#cookies-title')?.focus({ preventScroll: true });
   }
 
   onDialogKeydown(event: KeyboardEvent) {
@@ -49,22 +57,12 @@ export class CookiesComponent implements OnInit, OnDestroy {
   }
 
   refuseCookies() {
-    this.clearAllCookies();
-    localStorage.removeItem("cookiePreferences");
-    sessionStorage.clear();
+    this.consent.choose('rejected');
     this.modalCookies.nativeElement.close();
   }
 
-  clearAllCookies() {
-    document.cookie.split(";").forEach((cookie) => {
-      const [name] = cookie.split("=");
-      document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
-    });
-  }
-
   acceptCookies() {
-    localStorage.setItem("cookiePreferences", "accepted");
-    this.modalCookies.nativeElement.close()
+    this.consent.choose('accepted');
+    this.modalCookies.nativeElement.close();
   }
-
 }

@@ -1,4 +1,5 @@
-import { Component, HostBinding, OnInit } from '@angular/core';
+import { Component, HostBinding, OnInit, inject } from '@angular/core';
+import { CookieConsentService } from '../../shared/services/cookie-consent.service';
 import { ButtomFooterComponent } from "../buttom-footer/buttom-footer.component";
 import { links } from '../../shared/model/links';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
@@ -20,6 +21,7 @@ export class FooterComponent {
   ) {}
 
   @HostBinding('class') class = 'd-flex justify-content-center bg-color-primary-dark'
+  readonly cookieConsent = inject(CookieConsentService);
   links = links
   generalUtils = new GeneralUtils
   version = packageInfo.version

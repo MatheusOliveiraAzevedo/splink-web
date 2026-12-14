@@ -65,6 +65,17 @@ A segunda rodada de otimizações tem suas próprias evidências em
 
 ## Entrega para aprovação
 
+`node tools/performance/cookie-consent.mjs /tmp/splink-cookie-consent` verifica
+o consentimento em 320, 390 e 1440 pixels. Confere ausência de requisições de
+marketing antes da aceitação, persistência de aceitação/recusa, reapresentação do
+aviso ao recarregar após uma recusa, ausência do aviso após aceitar, reabertura pelo
+rodapé, retirada do consentimento com recarregamento, preservação de armazenamento
+essencial e alternativa quando o localStorage está bloqueado. Os scripts dos
+fornecedores são simulados; nenhum rastreamento ou mensagem real é enviado.
+O relatório e as capturas ficam na pasta indicada. O navegador usa um perfil
+temporário com Brave Shields desativado para permitir os scripts simulados;
+o perfil pessoal não é alterado. Gere o build antes de executar.
+
 - `delivery.mjs`: testa destinos dos controles, mensagens dos seis planos e oito
   outras entradas, eventos, PDFs, rotas e respostas simuladas de formulários.
 - `links.mjs`: consulta destinos HTTP públicos. Não envia formulários ou mensagens;

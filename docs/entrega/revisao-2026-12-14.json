@@ -313,7 +313,14 @@
         "src/index.html:130",
         "src/app/components/cookies/cookies.component.ts:51"
       ],
-      "action": "Condicionar tags de marketing à preferência de consentimento e persistir a recusa. Revisar Consent Mode e configuração real de tags com o responsável pelo rastreamento."
+      "action": "Condicionar tags de marketing à preferência de consentimento e persistir a recusa. Revisar Consent Mode e configuração real de tags com o responsável pelo rastreamento.",
+      "remediation": {
+        "date": "2026-12-14",
+        "status": "Corrigido no código local; publicação e configuração remota das ferramentas não executadas nesta entrega.",
+        "details": "GTM, Google Ads e Meta carregam somente após aceitação; recusa e aceitação persistem. Conforme solicitado, após recusa o aviso reaparece ao recarregar a página; após aceitação não reaparece automaticamente. Preferências podem ser revistas pelo rodapé. Retirada de consentimento revoga e recarrega a página, preservando armazenamento essencial. Cliques anteriores ao consentimento não são enfileirados para envio posterior.",
+        "proof": "docs/entrega/validacao-cookies-2026-12-14.json",
+        "remoteRequirement": "O responsável deve manter a configuração remota das tags e a classificação dos fornecedores consistente com a política do site."
+      }
     },
     {
       "id": "SEC-03",

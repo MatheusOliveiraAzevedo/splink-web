@@ -1,6 +1,7 @@
-<dialog #modalCookies aria-label="Preferências de cookies" (cancel)="$event.preventDefault()" (keydown)="onDialogKeydown($event)">
+<dialog #modalCookies id="cookie-preferences-dialog" aria-labelledby="cookies-title" aria-describedby="cookies-description" (cancel)="$event.preventDefault()" (keydown)="onDialogKeydown($event)">
     <div class="card d-flex flex-column align-items-center p-3 p-sm-4 gap-3">
-        <p class="fs-6 text-center m-0">
+        <h2 id="cookies-title" class="fs-5 text-center m-0" tabindex="-1">Preferências de cookies</h2>
+        <p id="cookies-description" class="fs-6 text-center m-0">
             A SP-Link utiliza cookies para melhorar a sua experiência, segurança e lhe entregar um conteúdo personalizado.
         </p>
         <small class="d-flex flex-column gap-2 text-center">
@@ -13,9 +14,10 @@
                 <a href="/politica-de-direito-dos-titulares">Politica de direito dos titulares</a>
             </div>
         </small>
-        <div class="d-flex flex-row gap-3">
-            <button class="btn fw-normal" (click)="refuseCookies()">Recusar</button>
-            <button id="save-preferences" class="px-3 text-nowrap text-white fw-normal px-3 py-2" (click)="acceptCookies()">Aceitar</button>
+        <div class="d-flex flex-row flex-wrap justify-content-center gap-3">
+            <button type="button" id="reject-cookies" class="btn fw-normal" (click)="refuseCookies()">Recusar</button>
+            <button type="button" id="save-preferences" class="px-3 text-nowrap text-white fw-normal px-3 py-2" (click)="acceptCookies()">Aceitar</button>
         </div>
+        <small class="text-center">Você pode alterar sua escolha em “Preferências de cookies”, no rodapé.</small>
       </div>
 </dialog>
