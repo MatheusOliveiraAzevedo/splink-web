@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-14",
+  "scope": "Consentimento no frontend local. Google, Meta e atendimento foram simulados no navegador; nenhum rastreamento, mensagem ou formulário real foi enviado.",
+  "implementation": {
+    "service": "src/app/shared/services/cookie-consent.service.ts",
+    "storageKey": "cookiePreferences",
+    "savedChoices": ["accepted", "rejected"],
+    "promptBehavior": "Após recusa, reaparece dois segundos depois de recarregar a página. Após aceitação, não reaparece automaticamente.",
+    "fallbackCookie": "splink_cookie_preference",
+    "marketingDefault": "denied",
+    "consentFields": ["analytics_storage", "ad_storage", "ad_user_data", "ad_personalization"],
+    "vendorIdsPreserved": ["GTM-NXWZ6T7R", "AW-16726610036", "1528133588052375"],
+    "preferencesAccess": "Preferências de cookies no rodapé",
+    "withdrawal": "Salva recusa, revoga consentimento, limpa identificadores de marketing acessíveis e recarrega para interromper scripts ativos.",
+    "essentialData": "Tema, sessionStorage, atendimento e acesso aos planos/formulários preservados. O aviso informa perda de dados de formulário não enviados ao retirar uma aceitação."
+  },
+  "unitTests": {
+    "passed": 46,
+    "failed": 0,
+    "scope": ["CookieConsentService", "CookiesComponent", "GeneralUtils", "CarouselPlansComponent", "WorkWithUsComponent"],
+    "crossTabStorageEventCovered": true
+  },
+  "browserCommand": "node tools/performance/cookie-consent.mjs /tmp/splink-cookie-consent-2026-12-14-verified",
+  "browserChecks": [
+    {
+      "width": 320,
+      "noMarketingBeforeConsent": true,
+      "refusalPersisted": true,
+      "promptReturnsAfterRefusalReload": true,
+      "acceptanceSuppressesPrompt": true,
+      "essentialFunctionsPreserved": true,
+      "acceptanceLoadsTagsOnce": true,
+      "noHistoricalEventReplay": true,
+      "withdrawalStopsMarketing": true,
+      "passed": true
+    },
+    {
+      "width": 390,
+      "noMarketingBeforeConsent": true,
+      "refusalPersisted": true,
+      "promptReturnsAfterRefusalReload": true,
+      "acceptanceSuppressesPrompt": true,
+      "essentialFunctionsPreserved": true,
+      "acceptanceLoadsTagsOnce": true,
+      "noHistoricalEventReplay": true,
+      "withdrawalStopsMarketing": true,
+      "darkThemeReviewed": true,
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "noMarketingBeforeConsent": true,
+      "refusalPersisted": true,
+      "promptReturnsAfterRefusalReload": true,
+      "acceptanceSuppressesPrompt": true,
+      "essentialFunctionsPreserved": true,
+      "acceptanceLoadsTagsOnce": true,
+      "noHistoricalEventReplay": true,
+      "withdrawalStopsMarketing": true,
+      "passed": true
+    },
+    {
+      "localStorageBlocked": true,
+      "essentialCookieFallback": true,
+      "promptReturnsAfterRefusalReload": true,
+      "noMarketing": true,
+      "recruitmentFormAvailable": true,
+      "passed": true
+    }
+  ],
+  "buildPassed": true,
+  "buildWarnings": "Avisos existentes de Sass, seletores Bootstrap e orçamento de CSS do configurador de planos.",
+  "limitations": [
+    "Verificação local com scripts externos simulados; configuração remota do GTM e dos fornecedores não foi alterada nem auditada internamente.",
+    "A limpeza pelo site não alcança cookies de terceiros ou HttpOnly.",
+    "O atendimento Opa Suite foi mantido como integração funcional.",
+    "Não houve publicação. Foram executados os testes focados; falhas preexistentes de fixtures da suíte completa constam na revisão inicial."
+  ],
+  "technicalReferences": [
+    "https://developers.google.com/tag-platform/security/guides/consent",
+    "https://developers.google.com/tag-platform/security/concepts/consent-mode",
+    "https://developers.facebook.com/documentation/meta-pixel/implementation/gdpr"
+  ]
+}

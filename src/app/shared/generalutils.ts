@@ -1,4 +1,5 @@
 import { links } from './model/links';
+import { hasMarketingConsent } from './services/cookie-consent.service';
 import { AI_HUB_MONTHLY_CENTS, formatMonthlyPrice } from './model/plan-quote';
 
 export type WhatsAppPosition = 'hero' | 'plans' | 'floating' | 'footer' | 'about'
@@ -19,6 +20,7 @@ const positionLabels: Record<WhatsAppPosition, string> = {
 
 export class GeneralUtils {
     private pushEvent(event: string, fields: Record<string, string | null>): void {
+        if (!hasMarketingConsent()) return;
         // Nunca incluir endereço, contato, mensagem ou URL do WhatsApp no dataLayer.
         // Uma falha no rastreamento não pode impedir o atendimento.
         try {

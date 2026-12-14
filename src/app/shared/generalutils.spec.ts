@@ -4,9 +4,10 @@ describe('WhatsApp and tracking', () => {
   const utils = new GeneralUtils();
   const target = window as Window & { dataLayer?: any[] };
   let previous: any[] | undefined;
+  let previousConsent: string | undefined;
 
-  beforeEach(() => { previous = target.dataLayer; target.dataLayer = []; });
-  afterEach(() => { target.dataLayer = previous; });
+  beforeEach(() => { previous = target.dataLayer; target.dataLayer = []; previousConsent = document.documentElement.dataset['marketingConsent']; document.documentElement.dataset['marketingConsent'] = 'granted'; });
+  afterEach(() => { target.dataLayer = previous; if (previousConsent === undefined) delete document.documentElement.dataset['marketingConsent']; else document.documentElement.dataset['marketingConsent'] = previousConsent; });
 
   it('opens the selected plan and identifies its position with one click event', () => {
     const open = spyOn(window, 'open');
@@ -19,6 +20,20 @@ describe('WhatsApp and tracking', () => {
     expect(target.dataLayer![0]).toEqual(jasmine.objectContaining({ event: 'whatsapp_click', plan_id: '500', position: 'plans' }));
     expect(target.dataLayer![0].value).toBeUndefined();
     expect(target.dataLayer![0].currency).toBeUndefined();
+  });
+
+  it('keeps contact available without consent and does not queue old events for later replay', () => {
+    document.documentElement.dataset['marketingConsent'] = 'denied';
+    const open = spyOn(window, 'open');
+    utils.abrirWhatsApp({ position: 'plans', plan: { id: '500', name: '500 Mega' } });
+    utils.registrarFormularioPreparado('coverage');
+    utils.registrarFormularioEnviado();
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(target.dataLayer).toEqual([]);
+    document.documentElement.dataset['marketingConsent'] = 'granted';
+    utils.registrarCliqueWhatsApp({ position: 'footer' });
+    expect(target.dataLayer!.length).toBe(1);
+    expect(target.dataLayer![0].position).toBe('footer');
   });
 
   it('does not track merely constructing a URL', () => {

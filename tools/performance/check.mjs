@@ -211,8 +211,9 @@ try {
     await page.waitForSelector('#save-preferences', { visible: true });
     await page.evaluate(() => { document.cookie = 'testCookie=yes; path=/'; sessionStorage.setItem('test', 'yes'); });
     await page.click('app-cookies dialog .btn');
-    if (!(await page.evaluate(() => !document.querySelector('app-cookies dialog').open && !document.cookie.includes('testCookie') && sessionStorage.length === 0 && localStorage.getItem('cookiePreferences') === null))) cookieFailures.push('Refusal behavior changed');
+    if (!(await page.evaluate(() => !document.querySelector('app-cookies dialog').open && document.cookie.includes('testCookie') && sessionStorage.getItem('test') === 'yes' && localStorage.getItem('cookiePreferences') === 'rejected'))) cookieFailures.push('Refusal behavior changed');
     await page.reload({ waitUntil: 'networkidle0' });
+    await page.waitForSelector('app-cookies dialog[open]');
     await page.waitForSelector('#save-preferences', { visible: true });
     await page.click('#save-preferences');
     await page.reload({ waitUntil: 'networkidle0' });

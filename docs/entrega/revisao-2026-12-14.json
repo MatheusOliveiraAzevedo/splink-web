@@ -1,0 +1,552 @@
+{
+  "date": "2026-12-14",
+  "branch": "develop",
+  "commit": "6620157283b91889c9cb39982fe7a34e821304f2",
+  "productionIndexSha256": "88079a218f8389f6d58ebffb96c0e4c0e1e341a926694bc9ae9ceed0d7b851e9",
+  "scope": {
+    "applicationFilesScanned": 83,
+    "review": "Build de produção, revisão estática dos fontes, suíte unitária completa, navegador local, auditorias npm e HEAD público da hospedagem.",
+    "limitations": [
+      "Medições Lighthouse locais com gzip e sem cache; terceiros HTTPS bloqueados. Não são dados reais de usuários em produção.",
+      "Opa Suite, Google, Meta e a rede real podem alterar o resultado.",
+      "Não foram enviados currículos ou mensagens reais. O Apps Script e o servidor Opa Suite não fazem parte deste repositório e não foram auditados internamente.",
+      "Alertas npm contam pacotes afetados na árvore; não equivalem a vulnerabilidades distintas nem a falhas comprovadamente exploráveis neste site.",
+      "O HEAD público inspeciona a hospedagem atual, que pode servir uma versão diferente da branch local."
+    ]
+  },
+  "performance": {
+    "method": "Mediana de três execuções por perfil, Lighthouse 12.8.2, navegador novo por execução.",
+    "medians": {
+      "mobile": {
+        "performance": 68,
+        "accessibility": 100,
+        "fcpMs": 3318.157,
+        "lcpMs": 6681.08,
+        "tbtMs": 118,
+        "cls": 0.004,
+        "transferBytes": 1060314,
+        "runs": [
+          {
+            "run": 1,
+            "performance": 62,
+            "fcpMs": 2906.5945,
+            "lcpMs": 6405.42325,
+            "tbtMs": 379,
+            "cls": 0,
+            "transferBytes": 1017607
+          },
+          {
+            "run": 2,
+            "performance": 68,
+            "fcpMs": 3472.0530000000003,
+            "lcpMs": 6681.079500000002,
+            "tbtMs": 118,
+            "cls": 0.004398927729797923,
+            "transferBytes": 1060314
+          },
+          {
+            "run": 3,
+            "performance": 69,
+            "fcpMs": 3318.157,
+            "lcpMs": 6687.235500000001,
+            "tbtMs": 110,
+            "cls": 0.004398927729797923,
+            "transferBytes": 1060314
+          }
+        ],
+        "conditions": {
+          "formFactor": "mobile",
+          "screenEmulation": {
+            "mobile": true,
+            "width": 390,
+            "height": 844,
+            "deviceScaleFactor": 2,
+            "disabled": false
+          },
+          "throttling": {
+            "rttMs": 150,
+            "throughputKbps": 1638.4,
+            "cpuSlowdownMultiplier": 4
+          }
+        }
+      },
+      "desktop": {
+        "performance": 96,
+        "accessibility": 100,
+        "fcpMs": 671.192,
+        "lcpMs": 1396.192,
+        "tbtMs": 0,
+        "cls": 0,
+        "transferBytes": 1214719,
+        "runs": [
+          {
+            "run": 1,
+            "performance": 96,
+            "fcpMs": 660.3000000000001,
+            "lcpMs": 1362.8375,
+            "tbtMs": 0,
+            "cls": 0,
+            "transferBytes": 1214719
+          },
+          {
+            "run": 2,
+            "performance": 96,
+            "fcpMs": 671.192,
+            "lcpMs": 1396.192,
+            "tbtMs": 0,
+            "cls": 0,
+            "transferBytes": 1214719
+          },
+          {
+            "run": 3,
+            "performance": 95,
+            "fcpMs": 686.3679999999999,
+            "lcpMs": 1412.368,
+            "tbtMs": 0,
+            "cls": 0,
+            "transferBytes": 1214719
+          }
+        ],
+        "conditions": {
+          "formFactor": "desktop",
+          "screenEmulation": {
+            "mobile": false,
+            "width": 1440,
+            "height": 900,
+            "deviceScaleFactor": 1,
+            "disabled": false
+          },
+          "throttling": {
+            "rttMs": 40,
+            "throughputKbps": 10240,
+            "cpuSlowdownMultiplier": 1
+          }
+        }
+      }
+    },
+    "observations": [
+      "Desktop bom: LCP mediano de 1,40 s. Celular precisa melhorar: LCP mediano de 6,68 s.",
+      "No teste móvel, aproximadamente 1,06 MB foram transferidos. Vários banners fora da tela foram baixados na navegação inicial.",
+      "A arte principal foi requisitada duas vezes no servidor de teste sem cache; confirmar reutilização de preload e clones do carrossel com a política de cache real.",
+      "Na segunda execução móvel, o Lighthouse atribuiu cerca de 5,28 s ao atraso de renderização do LCP; não se trata apenas de tempo de download.",
+      "CSS global tem aproximadamente 32 KiB comprimidos não utilizados na primeira tela; variantes menores das artes e carregamento adiado dos slides são oportunidades."
+    ]
+  },
+  "securityAudit": {
+    "allDependencies": {
+      "info": 0,
+      "low": 5,
+      "moderate": 39,
+      "high": 40,
+      "critical": 6,
+      "total": 90
+    },
+    "productionDependencyTree": {
+      "info": 0,
+      "low": 1,
+      "moderate": 8,
+      "high": 7,
+      "critical": 0,
+      "total": 16
+    },
+    "performanceTools": {
+      "info": 0,
+      "low": 0,
+      "moderate": 21,
+      "high": 12,
+      "critical": 0,
+      "total": 33
+    },
+    "criticalPackagesInDevelopmentTree": [
+      "cross-spawn",
+      "piscina",
+      "proxy-addr",
+      "shell-quote",
+      "tar",
+      "websocket-driver"
+    ],
+    "productionPackages": [
+      {
+        "name": "@angular/animations",
+        "severity": "moderate",
+        "direct": true
+      },
+      {
+        "name": "@angular/common",
+        "severity": "high",
+        "direct": true
+      },
+      {
+        "name": "@angular/compiler",
+        "severity": "high",
+        "direct": true
+      },
+      {
+        "name": "@angular/compiler-cli",
+        "severity": "moderate",
+        "direct": true
+      },
+      {
+        "name": "@angular/core",
+        "severity": "high",
+        "direct": true
+      },
+      {
+        "name": "@angular/forms",
+        "severity": "moderate",
+        "direct": true
+      },
+      {
+        "name": "@angular/localize",
+        "severity": "moderate",
+        "direct": true
+      },
+      {
+        "name": "@angular/platform-browser",
+        "severity": "moderate",
+        "direct": true
+      },
+      {
+        "name": "@angular/platform-browser-dynamic",
+        "severity": "moderate",
+        "direct": true
+      },
+      {
+        "name": "@angular/router",
+        "severity": "high",
+        "direct": true
+      },
+      {
+        "name": "@babel/core",
+        "severity": "low",
+        "direct": false
+      },
+      {
+        "name": "@babel/helpers",
+        "severity": "moderate",
+        "direct": false
+      },
+      {
+        "name": "@ng-bootstrap/ng-bootstrap",
+        "severity": "moderate",
+        "direct": true
+      },
+      {
+        "name": "browserslist",
+        "severity": "high",
+        "direct": false
+      },
+      {
+        "name": "picomatch",
+        "severity": "high",
+        "direct": false
+      },
+      {
+        "name": "primeng",
+        "severity": "high",
+        "direct": true
+      }
+    ],
+    "urgentConclusion": "Atualizar o ecossistema Angular e as ferramentas vulneráveis com prioridade. Não foi confirmada uma exploração crítica remotamente acessível no frontend revisado. Os seis pacotes críticos do audit completo não aparecem como críticos na árvore sem dependências de desenvolvimento."
+  },
+  "findings": [
+    {
+      "id": "SEC-01",
+      "priority": "Alta",
+      "title": "Framework e dependências desatualizados",
+      "evidence": [
+        "Angular core/common/compiler 19.1.3; CLI/build 19.1.4.",
+        "npm audit --omit=dev: 16 pacotes sinalizados, 7 altos, 8 moderados, 1 baixo, 0 críticos.",
+        "Audit completo: 90 pacotes, incluindo 6 críticos no ambiente de desenvolvimento.",
+        "Angular 19 está fora do suporte oficial."
+      ],
+      "locations": [
+        "package.json:15",
+        "package.json:37"
+      ],
+      "exploitability": "Há alertas conhecidos de XSS e outros problemas. As condições específicas consultadas, como SVG script com bindings não confiáveis, templates de usuário, SSR e i18n de segurança, não foram identificadas nos fluxos atuais. Isso não torna seguro manter versões sem suporte.",
+      "action": "Planejar atualização para uma versão suportada do Angular, com versões compatíveis de PrimeNG/ng-bootstrap/CDK/Material e ferramentas. Validar regressões; não aplicar npm audit fix --force indiscriminadamente.",
+      "sources": [
+        "https://angular.dev/reference/releases",
+        "https://github.com/angular/angular/security/advisories/GHSA-jrmj-c5cx-3cw6",
+        "https://github.com/angular/angular/security/advisories/GHSA-f3m7-gqxr-g87x"
+      ]
+    },
+    {
+      "id": "SEC-02",
+      "priority": "Alta para verificação do backend",
+      "title": "Upload de currículo sem restrição de tipo/tamanho no frontend",
+      "evidence": "Um arquivo de teste audit-file.exe com 20 MiB foi selecionado e marcado válido no cliente; nenhum envio foi realizado.",
+      "locations": [
+        "src/app/components/work-with-us/work-with-us.component.html:28",
+        "src/app/components/work-with-us/work-with-us.component.ts:116",
+        "src/app/shared/services/contact-form.service.ts:16"
+      ],
+      "action": "Definir formatos e tamanho aceitos; validar no frontend e obrigatoriamente no Apps Script, incluindo conteúdo real, limites de envio e proteção contra abuso.",
+      "limitation": "As validações e permissões do backend são desconhecidas; não há comprovação de aceitação desse arquivo pelo servidor.",
+      "remediation": {
+        "date": "2026-12-14",
+        "status": "Frontend corrigido; backend pendente de revisão.",
+        "policy": {
+          "extensions": [
+            "pdf",
+            "doc",
+            "docx"
+          ],
+          "maxBytes": 5242880,
+          "emptyFilesAllowed": false,
+          "basicFormatChecks": true,
+          "malwareScanning": false
+        },
+        "details": "Rejeição de arquivos inválidos, limpeza do anexo anterior, proteção contra corrida entre seleções e nova validação antes de codificar/enviar. Campos e endpoint existentes preservados.",
+        "proof": "docs/entrega/validacao-upload-curriculo-2026-12-14.json",
+        "serverRequirement": "Revisar o doPost atual e aplicar regras equivalentes no servidor. Nenhuma implementação alternativa de backend foi criada."
+      }
+    },
+    {
+      "id": "PRIV-01",
+      "priority": "Alta",
+      "title": "Preferência de cookies não controla o rastreamento",
+      "evidence": "Solicitações ao GTM, Google Ads e Meta ocorrem antes da escolha. Recusar apaga a preferência em vez de persistir a recusa; o diálogo reaparece no reload.",
+      "locations": [
+        "src/index.html:6",
+        "src/index.html:130",
+        "src/app/components/cookies/cookies.component.ts:51"
+      ],
+      "action": "Condicionar tags de marketing à preferência de consentimento e persistir a recusa. Revisar Consent Mode e configuração real de tags com o responsável pelo rastreamento.",
+      "remediation": {
+        "date": "2026-12-14",
+        "status": "Corrigido no código local; publicação e configuração remota das ferramentas não executadas nesta entrega.",
+        "details": "GTM, Google Ads e Meta carregam somente após aceitação; recusa e aceitação persistem. Conforme solicitado, após recusa o aviso reaparece ao recarregar a página; após aceitação não reaparece automaticamente. Preferências podem ser revistas pelo rodapé. Retirada de consentimento revoga e recarrega a página, preservando armazenamento essencial. Cliques anteriores ao consentimento não são enfileirados para envio posterior.",
+        "proof": "docs/entrega/validacao-cookies-2026-12-14.json",
+        "remoteRequirement": "O responsável deve manter a configuração remota das tags e a classificação dos fornecedores consistente com a política do site."
+      }
+    },
+    {
+      "id": "SEC-03",
+      "priority": "Média",
+      "title": "Cabeçalhos de proteção ausentes na resposta pública HEAD",
+      "evidence": {
+        "server": "nginx",
+        "content-type": "text/html",
+        "strict-transport-security": "max-age=15768000; includeSubDomains"
+      },
+      "missingHeaders": [
+        "content-security-policy",
+        "x-frame-options",
+        "x-content-type-options",
+        "referrer-policy",
+        "permissions-policy"
+      ],
+      "action": "Configurar CSP compatível com Angular/scripts inline e serviços autorizados, frame-ancestors, nosniff e política de referer. HTTPS/HSTS já estão presentes. Validar na hospedagem real antes de publicar."
+    },
+    {
+      "id": "SEC-04",
+      "priority": "Baixa",
+      "title": "Abertura de links sem isolamento consistente",
+      "locations": [
+        "src/app/components/menu-bar/menu-bar.component.ts:32",
+        "src/app/components/footer/footer.component.ts:32"
+      ],
+      "evidence": "Alguns window.open usam _blank sem noopener/noreferrer; os destinos atuais vêm de constantes confiáveis. Os links de contratação já usam isolamento.",
+      "action": "Padronizar noopener/noreferrer nessas aberturas."
+    },
+    {
+      "id": "SEC-05",
+      "priority": "Baixa / manutenção",
+      "title": "Chave antiga do Google em relatórios históricos",
+      "evidence": "Referência identificada em artefatos antigos de performance. Não foi encontrada chave ativa na configuração pública atual, nem chamadas Places no navegador. O valor não foi reproduzido neste relatório.",
+      "action": "Confirmar revogação ou restrições no Google Cloud. Não foram feitas chamadas pagas para testar a chave."
+    },
+    {
+      "id": "QA-01",
+      "priority": "Média",
+      "title": "Seis testes unitários antigos falham",
+      "evidence": "55 de 61 passaram. AppComponent (3): falta de provider de rota e expectativa antiga Hello, splink-web. CardServiceComponent e ButtomFooterComponent: inputs obrigatórios não informados nos testes. ContactFormService: HttpClient não provido.",
+      "action": "Atualizar fixtures/providers e expectativas para a aplicação atual. As falhas de configuração não comprovam defeito em produção, mas deixam a suíte sem aprovação completa."
+    },
+    {
+      "id": "PERF-01",
+      "priority": "Alta para experiência móvel",
+      "title": "LCP móvel acima do recomendado",
+      "locations": [
+        "src/app/components/banner-principal/banner-principal.component.html:17",
+        "src/index.html:21",
+        "src/styles.scss:53"
+      ],
+      "action": "Priorizar o caminho de renderização da primeira arte, reduzir as variantes móveis, adiar as imagens dos slides inativos e rever o CSS inicial. Medir novamente após cada alteração.",
+      "sources": [
+        "https://web.dev/articles/lcp",
+        "https://web.dev/articles/optimize-lcp"
+      ]
+    }
+  ],
+  "verification": {
+    "buildPassed": true,
+    "unitTests": {
+      "total": 61,
+      "passed": 55,
+      "failed": 6
+    },
+    "planBrowserChecks": [
+      {
+        "width": 320,
+        "equalCardHeights": true,
+        "mixedMobileAllowances": true,
+        "unrestrictedMobileQuantities": true,
+        "dropdown": true,
+        "keyboardCloseAndFocus": true,
+        "retiredBundleRemoved": true,
+        "independentQuotes": true,
+        "portability": true,
+        "hiddenMobilePrices": true,
+        "quantityButtons": true,
+        "discounted750": true,
+        "whatsapp": true,
+        "reset": true,
+        "passed": true
+      },
+      {
+        "width": 390,
+        "equalCardHeights": true,
+        "mixedMobileAllowances": true,
+        "unrestrictedMobileQuantities": true,
+        "dropdown": true,
+        "keyboardCloseAndFocus": true,
+        "retiredBundleRemoved": true,
+        "independentQuotes": true,
+        "portability": true,
+        "hiddenMobilePrices": true,
+        "quantityButtons": true,
+        "discounted750": true,
+        "whatsapp": true,
+        "reset": true,
+        "passed": true
+      },
+      {
+        "width": 768,
+        "equalCardHeights": true,
+        "mixedMobileAllowances": true,
+        "unrestrictedMobileQuantities": true,
+        "dropdown": true,
+        "keyboardCloseAndFocus": true,
+        "retiredBundleRemoved": true,
+        "independentQuotes": true,
+        "portability": true,
+        "hiddenMobilePrices": true,
+        "quantityButtons": true,
+        "discounted750": true,
+        "whatsapp": true,
+        "reset": true,
+        "passed": true
+      },
+      {
+        "width": 1440,
+        "equalCardHeights": true,
+        "mixedMobileAllowances": true,
+        "unrestrictedMobileQuantities": true,
+        "dropdown": true,
+        "keyboardCloseAndFocus": true,
+        "retiredBundleRemoved": true,
+        "independentQuotes": true,
+        "portability": true,
+        "hiddenMobilePrices": true,
+        "quantityButtons": true,
+        "discounted750": true,
+        "whatsapp": true,
+        "reset": true,
+        "passed": true
+      }
+    ],
+    "targetedBrowserReview": {
+      "scope": "Local production build. External requests blocked. No real forms or messages sent.",
+      "checks": [
+        {
+          "name": "No Google Places configuration or SDK requested",
+          "passed": true
+        },
+        {
+          "name": "Coverage map deferred",
+          "passed": true
+        },
+        {
+          "name": "Real mobile menu link opens recruitment route",
+          "passed": true
+        },
+        {
+          "name": "File selection did not submit a real application",
+          "passed": true
+        },
+        {
+          "name": "Route /regras-black-friday",
+          "passed": true
+        },
+        {
+          "name": "Route /politica-de-privacidade",
+          "passed": true
+        },
+        {
+          "name": "Route /politica-de-cookies",
+          "passed": true
+        },
+        {
+          "name": "Route /politica-de-direito-dos-titulares",
+          "passed": true
+        },
+        {
+          "name": "Route /erro-404",
+          "passed": true
+        },
+        {
+          "name": "Invalid coverage form does not prepare contact",
+          "passed": true
+        },
+        {
+          "name": "Coverage contact encodes input without creating HTML",
+          "passed": true
+        },
+        {
+          "name": "Personal data not included in tracking events",
+          "passed": true
+        },
+        {
+          "name": "No JavaScript page errors",
+          "passed": true
+        }
+      ],
+      "observations": {
+        "marketingRequestsBeforeConsent": [
+          "https://www.googletagmanager.com/gtag/js",
+          "https://www.googletagmanager.com/gtm.js",
+          "https://connect.facebook.net/en_US/fbevents.js"
+        ],
+        "preferenceAfterRefusal": null,
+        "cookieDialogReturnsAfterRefusal": true,
+        "cvInputRestrictions": {
+          "accept": "",
+          "maxAttribute": null
+        },
+        "largeExecutableMarkedValidInClient": {
+          "name": "audit-file.exe",
+          "size": 20971520
+        },
+        "jsErrors": []
+      }
+    },
+    "positiveFindings": [
+      "Nenhuma chamada ao Google Places na navegação atual.",
+      "Mapa de cobertura carregado após abertura.",
+      "Mensagens de WhatsApp codificam os campos e mantêm dados pessoais fora dos eventos de rastreamento.",
+      "Nenhum uso de innerHTML, bypassSecurityTrust ou eval foi encontrado nos fontes ativos revisados.",
+      "Nenhum erro JavaScript nas rotas e fluxos locais testados.",
+      "HTTPS com HSTS presente no HEAD do domínio público."
+    ]
+  },
+  "recommendedOrder": [
+    "Atualização controlada das dependências e verificação do upload no Apps Script.",
+    "Consentimento efetivo de cookies e persistência de recusa.",
+    "Otimização do banner/LCP móvel.",
+    "Cabeçalhos da hospedagem e correção das fixtures de teste."
+  ],
+  "applicationSourceChanged": false
+}

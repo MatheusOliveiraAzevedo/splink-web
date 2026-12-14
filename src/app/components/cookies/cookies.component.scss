@@ -1,7 +1,7 @@
 dialog {
     position: fixed;
     inset: auto 0 30px;
-    width: min(80vw, 760px);
+    width: min(calc(100vw - 32px), 760px);
     max-height: calc(100dvh - 60px);
     margin: 0 auto;
     padding: 0;
@@ -26,3 +26,12 @@ a {
     border-radius: 30px;
     display: inline-block;
 }
+
+#reject-cookies, #save-preferences {
+    min-width: 110px;
+    min-height: 44px;
+    border: 1px solid var(--theme-accent);
+    border-radius: 30px;
+}
+
+#reject-cookies { color: var(--theme-accent); }

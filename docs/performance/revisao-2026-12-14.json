@@ -1,0 +1,114 @@
+{
+  "date": "2026-12-14",
+  "commit": "6620157283b91889c9cb39982fe7a34e821304f2",
+  "method": "Mediana de três execuções por perfil, Lighthouse 12.8.2, navegador novo por execução.",
+  "medians": {
+    "mobile": {
+      "performance": 68,
+      "accessibility": 100,
+      "fcpMs": 3318.157,
+      "lcpMs": 6681.08,
+      "tbtMs": 118,
+      "cls": 0.004,
+      "transferBytes": 1060314,
+      "runs": [
+        {
+          "run": 1,
+          "performance": 62,
+          "fcpMs": 2906.5945,
+          "lcpMs": 6405.42325,
+          "tbtMs": 379,
+          "cls": 0,
+          "transferBytes": 1017607
+        },
+        {
+          "run": 2,
+          "performance": 68,
+          "fcpMs": 3472.0530000000003,
+          "lcpMs": 6681.079500000002,
+          "tbtMs": 118,
+          "cls": 0.004398927729797923,
+          "transferBytes": 1060314
+        },
+        {
+          "run": 3,
+          "performance": 69,
+          "fcpMs": 3318.157,
+          "lcpMs": 6687.235500000001,
+          "tbtMs": 110,
+          "cls": 0.004398927729797923,
+          "transferBytes": 1060314
+        }
+      ],
+      "conditions": {
+        "formFactor": "mobile",
+        "screenEmulation": {
+          "mobile": true,
+          "width": 390,
+          "height": 844,
+          "deviceScaleFactor": 2,
+          "disabled": false
+        },
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "cpuSlowdownMultiplier": 4
+        }
+      }
+    },
+    "desktop": {
+      "performance": 96,
+      "accessibility": 100,
+      "fcpMs": 671.192,
+      "lcpMs": 1396.192,
+      "tbtMs": 0,
+      "cls": 0,
+      "transferBytes": 1214719,
+      "runs": [
+        {
+          "run": 1,
+          "performance": 96,
+          "fcpMs": 660.3000000000001,
+          "lcpMs": 1362.8375,
+          "tbtMs": 0,
+          "cls": 0,
+          "transferBytes": 1214719
+        },
+        {
+          "run": 2,
+          "performance": 96,
+          "fcpMs": 671.192,
+          "lcpMs": 1396.192,
+          "tbtMs": 0,
+          "cls": 0,
+          "transferBytes": 1214719
+        },
+        {
+          "run": 3,
+          "performance": 95,
+          "fcpMs": 686.3679999999999,
+          "lcpMs": 1412.368,
+          "tbtMs": 0,
+          "cls": 0,
+          "transferBytes": 1214719
+        }
+      ],
+      "conditions": {
+        "formFactor": "desktop",
+        "screenEmulation": {
+          "mobile": false,
+          "width": 1440,
+          "height": 900,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "throttling": {
+          "rttMs": 40,
+          "throughputKbps": 10240,
+          "cpuSlowdownMultiplier": 1
+        }
+      }
+    }
+  },
+  "externalRequestsBlocked": true
+}
