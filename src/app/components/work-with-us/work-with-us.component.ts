@@ -2,17 +2,17 @@ import { Component, HostBinding, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ContactFormService } from '../../shared/services/contact-form.service';
-import { NgxMaskDirective } from 'ngx-mask';
-import { Toast } from 'bootstrap';
+import { NgxMaskDirective, provideNgxMask } from 'ngx-mask';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
+import { GeneralUtils } from '../../shared/generalutils';
 
 
 @Component({
   selector: 'app-work-with-us',
   standalone: true,
   imports: [FormsModule, ReactiveFormsModule, NgxMaskDirective, ToastModule],
-  providers: [MessageService],
+  providers: [MessageService, provideNgxMask()],
   templateUrl: './work-with-us.component.html',
   styleUrl: './work-with-us.component.scss'
 })
@@ -26,7 +26,8 @@ export class WorkWithUsComponent implements OnInit {
     private messageService: MessageService
   ) {}
 
-  @HostBinding('class') class = 'd-flex flex-column align-items-center py-6 px-5'
+  @HostBinding('class') class = 'd-flex justify-content-center'
+  generalUtils = new GeneralUtils();
   textObservation: string = ''
   formWork: FormGroup
   fileDocument: File
@@ -55,8 +56,7 @@ export class WorkWithUsComponent implements OnInit {
       ])],
       obs: ['', Validators.compose([
       ])],
-      iAgree: [false, Validators.compose([
-      ])],
+      iAgree: [false, Validators.requiredTrue],
     })
   }
 
@@ -65,11 +65,12 @@ export class WorkWithUsComponent implements OnInit {
   }
 
   send() {
-    if (this.formWork.status === 'VALID' && this.fileDocument && !this.showErrorIAgree) {
+    if (this.isLoading) return;
+    this.showErrorIAgree = this.formWork.get('iAgree').invalid;
+    if (this.formWork.valid && this.fileDocument) {
       this.isLoading = true
       
       const reader = new FileReader();
-      reader.readAsDataURL(this.fileDocument)
       reader.onload = () => {
         const base64String = reader.result?.toString().split(",")[1];
         
@@ -84,23 +85,26 @@ export class WorkWithUsComponent implements OnInit {
         }
         
         
-        this.contactForm.sendFormContact(data).then(() => {
-          this.isLoading = false
-          this.showToast('Concluido', 'Enviado com sucesso!', 'success');
-        }).catch((err) => {
-          if (err.status === 200) {
-            this.showToast('Concluido', 'Enviado com sucesso!', 'success');
-            this.isLoading = false
+        this.contactForm.sendFormContact(data).then((response) => {
+          this.isLoading = false;
+          if (response?.success === true || response?.status === 'success') {
+            this.generalUtils.registrarFormularioEnviado();
+            this.showToast('Concluído', 'Enviado com sucesso!', 'success');
           } else {
-            this.showToast('Houve um erro!', 'Tente novamente!', 'error');
-            this.isLoading = false
+            this.showToast('Envio não confirmado', 'Não foi possível confirmar o recebimento. Entre em contato com a equipe antes de reenviar.', 'warn');
           }
-        })
-      }
-      
+        }).catch(() => {
+          this.isLoading = false;
+          this.showToast('Envio não confirmado', 'Não foi possível confirmar o recebimento. Entre em contato com a equipe antes de reenviar.', 'warn');
+        });
+      };
+      reader.onerror = () => {
+        this.isLoading = false;
+        this.showToast('Erro no arquivo', 'Não foi possível ler o currículo. Selecione o arquivo novamente.', 'error');
+      };
+      reader.readAsDataURL(this.fileDocument);
     } else {
       this.formWork.markAllAsTouched();
-      this.showErrorIAgree = true
       this.showToast('Campos vazios!', 'Preencha os campos obrigatórios!', 'warn');
     }
   }

@@ -1,3 +1,60 @@
-img {
-    object-fit: cover;
+:host { display: block; background: #003e35; }
+.hero { position: relative; overflow: hidden; isolation: isolate; background: #003e35; }
+.hero__slide::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, #003e35f2 0%, #003e35d9 32%, #003e3580 55%, #003e351a 85%); }
+.hero__slide { position: relative; isolation: isolate; width: 100%; min-width: 0; }
+.hero__layout { height: 100%; position: relative; z-index: 2; min-height: clamp(650px, 85svh, 820px); max-width: 1280px; margin: 0 auto; display: flex; align-items: center; padding: 3rem; }
+.hero__content { position: relative; z-index: 2; width: 55%; max-width: 600px; color: #fff; }
+.hero__logo { display: block; width: 168px; height: auto; margin-bottom: 2.25rem; }
+.hero__eyebrow { color: #a4edda; font-weight: 400; font-size: .75rem; line-height: 1.6; text-transform: uppercase; letter-spacing: .1em; margin: 0 0 1rem; }
+.hero__title { font-size: clamp(2.75rem, 4.6vw, 4.5rem); font-weight: 700; line-height: 1.05; letter-spacing: -.04em; color: #fff; margin: 0 0 1.5rem; }
+.hero__title strong { display: block; font-weight: 700; color: #85f0ca; }
+.hero__subtitle { max-width: 37ch; margin: 0 0 2rem; font-size: clamp(1rem, 1.3vw, 1.15rem); line-height: 1.6; color: #effaf6; }
+.hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .85rem; }
+.hero__cta, .hero__plans { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; border: 1px solid transparent; border-radius: 2rem; padding: .9rem 1.5rem; font-size: 1rem; font-weight: 400; text-align: center; text-decoration: none; transition: background-color 180ms, box-shadow 180ms; }
+.hero__cta { color: #003e35; background: #85f0ca; box-shadow: 0 6px 24px #0002; }
+.hero__cta:hover { background: #adf8dd; box-shadow: 0 8px 28px #0003; }
+.hero__plans { color: #fff; background: #003e355c; border-color: #ffffff90; gap: .65rem; }
+.hero__plans:hover { background: #ffffff1f; }
+.hero__cta:focus-visible, .hero__plans:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.hero__media { position: absolute; inset: 0; width: 100%; z-index: 0; }
+.hero__media picture { display: block; width: 100%; height: 100%; }
+.hero__media img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+@media (max-width: 991px) {
+    .hero__slide::after { background: linear-gradient(180deg, #003e3573 0%, #003e35b8 35%, #003e35e6 75%, #003e35f5 100%); }
+    .hero__layout { min-height: 85svh; padding: 3rem 3rem 6rem; }
+    .hero__content { position: static; width: 100%; max-width: none; }
+    .hero__content > :not(.hero__logo) { position: relative; z-index: 2; }
+    .hero__logo { position: relative; z-index: 2; width: 144px; margin: 0 0 1.5rem; }
+    .hero__media img { object-position: 42% center; }
+    .hero__title { max-width: 17ch; font-size: clamp(2.5rem, 6vw, 3.5rem); }
+    .hero__subtitle { max-width: 42ch; }
+}
+@media (max-width: 575px) {
+    .hero__layout { padding: 2rem 1.5rem 6rem; }
+    .hero__logo { width: 128px; }
+    .hero__eyebrow { font-size: .7rem; }
+    .hero__actions { flex-direction: column; align-items: stretch; gap: .75rem; }
+    .hero__subtitle { margin-bottom: 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .hero__cta, .hero__plans { transition: none; } }
+
+// PrimeNG owns slide movement, navigation, indicators and autoplay.
+.hero__panels { display: block; width: 100%; z-index: 2; min-width: 0; }
+.hero__content { padding: 4px; }
+.hero__layout { padding-bottom: 6rem; }
+// Fill the viewport using the supplied artwork proportions; keep navigation below its text.
+.hero--artwork { --hero-artwork-height: 56.25vw; padding-bottom: 5rem; }
+.hero__slide--artwork { height: 100%; min-height: 0; }
+.hero__slide--artwork::after { display: none; }
+.hero__artwork { position: absolute; inset: 0; margin: 0; }
+.hero__artwork-link, .hero__artwork picture { display: block; width: 100%; height: 100%; }
+.hero .hero__artwork-link:focus-visible { outline-offset: -4px; }
+.hero__artwork img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.hero__pause { position: absolute; z-index: 3; bottom: 1.25rem; left: calc(50% + (var(--hero-indicator-count) + 1) * 22px); border: 1px solid #ffffff90; border-radius: 2rem; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0; color: #fff; background: #003e35; font-size: 1.25rem; }
+.hero a:focus-visible, .hero__pause:focus-visible { outline: 3px solid #b5a4ee; outline-offset: 3px; }
+@media (max-width: 991px) {
+    .hero--artwork { --hero-artwork-height: 75vw; }
+}
+@media (max-width: 575px) {
+    .hero--artwork { --hero-artwork-height: 133.333333vw; }
 }

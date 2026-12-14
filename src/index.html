@@ -7,17 +7,37 @@
   <!-- End Google Tag Manager -->
   
   <meta charset="utf-8">
+  <script>
+    // Apply the saved preference before styles render to avoid a light flash.
+    try {
+      document.documentElement.dataset.bsTheme = localStorage.getItem('splink-theme') === 'dark' ? 'dark' : 'light';
+    } catch { document.documentElement.dataset.bsTheme = 'light'; }
+  </script>
   <title>SP-Link</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Inicia apenas a variante responsiva do banner da página inicial. -->
+  <script>
+    if (location.pathname === '/') {
+      for (const [variant, media] of [
+        ['mobile', '(max-width: 575px)'],
+        ['tablet', '(min-width: 576px) and (max-width: 991px)'],
+        ['desktop', '(min-width: 992px)'],
+      ]) {
+        const heroPreload = document.createElement('link');
+        heroPreload.rel = 'preload';
+        heroPreload.as = 'image';
+        heroPreload.type = 'image/webp';
+        heroPreload.href = 'assets/banner/avaliacoes-tramandai-' + variant + '.webp';
+        heroPreload.media = media;
+        heroPreload.fetchPriority = 'high';
+        document.head.appendChild(heroPreload);
+      }
+    }
+  </script>
   <link rel="icon" type="image/png" href="assets/logo/logo-short-splink.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
-    rel="stylesheet">
   <script async src="https://www.googletagmanager.com/gtag/js?id=AW-16726610036"></script>
   <script> window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', 'AW-16726610036'); </script>
-  <script> gtag('event', 'conversion', { 'send_to': 'AW-16726610036/iCDjCILFi94ZEPSg76c-', 'value': 1.0, 'currency': 'BRL' }); </script>
 
   <script type="application/ld+json">
 {
@@ -25,10 +45,11 @@
   "@type": "InternetServiceProvider",
   "name": "SP-Link Internet Fibra Óptica",
   "url": "https://sp-link.com.br",
-  "logo": "https://sp-link.com.br/logo-short-splink.png",
-  "image": "https://sp-link.com.br/logo-color-splink.png",
-  "description": "Internet fibra óptica residencial e empresarial com Wi-Fi 6, atendimento rápido e a melhor avaliação de Tramandaí e Imbé. 4.8 estrelas em Tramandaí e 5.0 em Imbé.",
+  "logo": "https://sp-link.com.br/assets/logo/logo-short-splink.png",
+  "image": "https://sp-link.com.br/assets/logo/logo-color-splink.webp",
+  "description": "Internet fibra óptica residencial e empresarial com Wi-Fi 6 e atendimento em Tramandaí e Imbé.",
   "telephone": "+55-51-3669-1592",
+  "email": "comercial@splinktelecom.com.br",
   "contactPoint": [
     {
       "@type": "ContactPoint",
@@ -42,11 +63,6 @@
     "Tramandaí, RS",
     "Imbé, RS"
   ],
-  "aggregateRating": {
-    "@type": "AggregateRating",
-    "ratingValue": "4.8",
-    "reviewCount": "443"
-  },
   "serviceType": "Internet Fibra Óptica",
   "knowsAbout": [
     "fibra óptica",
@@ -80,13 +96,8 @@
       "hasMap": "https://maps.app.goo.gl/SqudGeUcbGetoAA86",
       "geo": {
         "@type": "GeoCoordinates",
-        "latitude": -29.97795,
-        "longitude": -50.12434
-      },
-      "aggregateRating": {
-        "@type": "AggregateRating",
-        "ratingValue": "4.8",
-        "reviewCount": "423"
+        "latitude": -30.0371353,
+        "longitude": -50.1568059
       }
     },
     {
@@ -94,7 +105,7 @@
       "name": "SP-Link – Unidade Imbé",
       "address": {
         "@type": "PostalAddress",
-        "streetAddress": "Avenida Osório, 209",
+        "streetAddress": "Avenida Osório, 209, loja 03",
         "addressLocality": "Imbé",
         "addressRegion": "RS",
         "postalCode": "95625-000",
@@ -104,101 +115,15 @@
       "hasMap": "https://maps.app.goo.gl/37imCWWaTZQLzPsT8",
       "geo": {
         "@type": "GeoCoordinates",
-        "latitude": -29.97505,
-        "longitude": -50.12821
-      },
-      "aggregateRating": {
-        "@type": "AggregateRating",
-        "ratingValue": "5.0",
-        "reviewCount": "20"
+        "latitude": -29.9801278,
+        "longitude": -50.1330066
       }
     }
   ]
 }
 </script>
 
-  <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Product",
-      "name": "Plano 170 Mega – SP-Link",
-      "description": "Internet fibra óptica de 170 Mega com Wi-Fi 6. Ideal para uso diário, streaming e navegação.",
-      "brand": "SP-Link",
-      "category": "Internet Fibra Óptica",
-      "areaServed": ["Tramandaí, RS", "Imbé, RS"],
-      "offers": {
-        "@type": "Offer",
-        "availability": "https://schema.org/InStock",
-        "price": "0",
-        "priceCurrency": "BRL",
-        "url": "https://sp-link.com.br"
-      }
-    },
-    {
-      "@type": "Product",
-      "name": "Plano 250 Mega – SP-Link",
-      "description": "Fibra óptica de 250 Mega com Wi-Fi 6. Ótimo para famílias e uso simultâneo.",
-      "brand": "SP-Link",
-      "category": "Internet Fibra Óptica",
-      "areaServed": ["Tramandaí, RS", "Imbé, RS"],
-      "offers": {
-        "@type": "Offer",
-        "availability": "https://schema.org/InStock",
-        "price": "0",
-        "priceCurrency": "BRL",
-        "url": "https://sp-link.com.br"
-      }
-    },
-    {
-      "@type": "Product",
-      "name": "Plano 500 Mega – SP-Link",
-      "description": "Internet de 500 Mega com Wi-Fi 6. Perfeito para streaming 4K, jogos e múltiplos dispositivos.",
-      "brand": "SP-Link",
-      "category": "Internet Fibra Óptica",
-      "areaServed": ["Tramandaí, RS", "Imbé, RS"],
-      "offers": {
-        "@type": "Offer",
-        "availability": "https://schema.org/InStock",
-        "price": "0",
-        "priceCurrency": "BRL",
-        "url": "https://sp-link.com.br"
-      }
-    },
-    {
-      "@type": "Product",
-      "name": "Plano 750 Mega – SP-Link",
-      "description": "Fibra óptica de 750 Mega com Wi-Fi 6. Alta performance para casas conectadas e gamers.",
-      "brand": "SP-Link",
-      "category": "Internet Fibra Óptica",
-      "areaServed": ["Tramandaí, RS", "Imbé, RS"],
-      "offers": {
-        "@type": "Offer",
-        "availability": "https://schema.org/InStock",
-        "price": "0",
-        "priceCurrency": "BRL",
-        "url": "https://sp-link.com.br"
-      }
-    },
-    {
-      "@type": "Product",
-      "name": "Plano 1 Giga – SP-Link",
-      "description": "Internet fibra óptica de 1Gbps com Wi-Fi 6. Ultra velocidade para quem exige o máximo desempenho.",
-      "brand": "SP-Link",
-      "category": "Internet Fibra Óptica",
-      "areaServed": ["Tramandaí, RS", "Imbé, RS"],
-      "offers": {
-        "@type": "Offer",
-        "availability": "https://schema.org/InStock",
-        "price": "0",
-        "priceCurrency": "BRL",
-        "url": "https://sp-link.com.br"
-      }
-    }
-  ]
-}
-</script>
+
 
 <!-- Meta Pixel Code -->
 <script>

@@ -1,11 +1,16 @@
 /* You can add global styles to this file, and also import other style files */
 
+$font-family-sans-serif: "Inter", Arial, sans-serif;
+$headings-font-family: "Codec Pro", Arial, sans-serif;
+$headings-font-weight: 700;
+$font-weight-base: 400;
+
 @import './custom-bootstrap/custom-bootstrap.scss';
 
 :root {
     --colorSplinkPrimaryLigth: #27af919c;
     --colorSplinkPrimary: #27AF91;
-    --colorSplinkPrimaryDark: #046D5D;
+    --colorSplinkPrimaryDark: #0C725C;
     --colorSplinkSecondary: #B5A4EE;
     --colorSplinkGrayLigth: #a0a0a0;
     --colorSplinkGray: #59595b;
@@ -46,3 +51,48 @@
 }
 /* Importing Bootstrap SCSS file. */
 @import 'bootstrap/scss/bootstrap';
+@import './styles/typography';
+@import './styles/theme';
+
+// Evita zoom involuntário nos campos em navegadores móveis e mantém alvos de toque.
+input.form-control, select.form-select, textarea.form-control { font-size: 1rem; }
+input.form-control, select.form-select { min-height: 44px; }
+app-home > [id] { scroll-margin-top: 80px; }
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto !important; }
+}
+
+// No celular, as setas ficam abaixo para o card usar toda a largura disponível.
+app-carousel-plans .p-carousel-viewport { touch-action: pan-y pinch-zoom; }
+@media (max-width: 767px) {
+    app-carousel-plans .p-carousel-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: .5rem;
+    }
+    app-carousel-plans .p-carousel-viewport { grid-column: 1 / -1; grid-row: 1; }
+    app-carousel-plans .p-carousel-prev-button { grid-column: 1; grid-row: 2; justify-self: end; }
+    app-carousel-plans .p-carousel-next-button { grid-column: 2; grid-row: 2; justify-self: start; }
+}
+
+// Banner PrimeNG: full-width viewport, with library controls below the content.
+app-banner-principal {
+    .p-carousel { position: static; }
+    .p-carousel-viewport { touch-action: pan-y pinch-zoom; width: 100%; }
+    .hero--artwork .p-carousel-viewport { height: var(--hero-artwork-height) !important; }
+    .hero--artwork .p-carousel-item-list { height: 100%; }
+    .p-carousel-item { display: flex; align-items: stretch; }
+    .p-carousel-prev-button, .p-carousel-next-button {
+        position: absolute; bottom: 1.25rem; z-index: 3;
+        width: 44px; height: 44px; color: #fff;
+    }
+    .p-carousel-prev-button button, .p-carousel-next-button button {
+        width: 44px; height: 44px; min-width: 44px; padding: 0; color: inherit;
+    }
+    .p-carousel-prev-button { left: calc(50% - (var(--hero-indicator-count) + 3) * 22px); }
+    .p-carousel-next-button { left: calc(50% + (var(--hero-indicator-count) - 1) * 22px); }
+    .p-carousel-indicator-list { position: absolute; bottom: 1.25rem; left: calc(50% - (var(--hero-indicator-count) + 1) * 22px); z-index: 3; height: 44px; margin: 0; padding: 0; align-items: center; gap: 0; }
+    .p-carousel-indicator-button { width: 44px; height: 44px; border: 12px solid #003e35; border-radius: 50%; background: #b9cfc9; }
+    .p-carousel-indicator-active .p-carousel-indicator-button { background: #85f0ca; }
+    @media (prefers-reduced-motion: reduce) { .p-carousel-item-list { transition: none !important; } }
+}

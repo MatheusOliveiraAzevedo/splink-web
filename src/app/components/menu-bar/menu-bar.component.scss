@@ -4,8 +4,14 @@
     z-index: 1000;
 }
 
-#image-logo {
+.image-logo {
     width: 100px;
+    height: auto;
+}
+
+.logo-dark {
+    display: none;
+    padding: 7px 2px 5px 1px;
 }
 
 .nav-link {
@@ -30,3 +36,4 @@ img {
         flex-direction: column;
     }
 }
+.nav-link { border: 0; background: transparent; min-height: 44px; text-align: left; }

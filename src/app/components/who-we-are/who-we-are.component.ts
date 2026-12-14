@@ -1,8 +1,6 @@
 import { Component, HostBinding } from '@angular/core';
 import { Router } from '@angular/router';
 import { ButtonAttentionComponent } from "../button-attention/button-attention.component";
-import { links } from '../../shared/model/links';
-import { imageWhoWeAre } from '../../shared/model/plans';
 
 @Component({
   selector: 'app-who-we-are',
@@ -18,8 +16,6 @@ export class WhoWeAreComponent {
   ) {}
 
   @HostBinding('class') class = 'd-flex flex-column align-items-center'
-  linkButton = links.whatsapp
-  image = imageWhoWeAre.image
 
   backPage() {
     this.router.navigate(['/home'])

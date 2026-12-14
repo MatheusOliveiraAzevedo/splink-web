@@ -1,0 +1,21 @@
+:host { display: block; height: 100%; }
+.phone-banner { display: block; position: relative; width: 100%; height: 100%; color: #fff; text-decoration: none; }
+picture, img { display: block; width: 100%; height: 100%; }
+img { object-fit: cover; }
+.phone-banner__copy { position: absolute; left: 6%; top: 23%; width: 48%; }
+h2 { margin: 0; color: #fff; font-size: clamp(1.5rem, 4.1vw, 5rem); line-height: 1.12; font-weight: 400; letter-spacing: -.035em; }
+h2 > span, h2 > strong { display: block; }
+strong { font-weight: 700; }
+.phone-banner__accent { color: #57c99d; }
+.phone-banner__cta { display: inline-flex; align-items: center; min-height: 44px; margin-top: 1.25rem; padding: .5rem 1rem; border: 1px solid #85f0ca; border-radius: 2rem; color: #85f0ca; font-size: clamp(1rem, 1.5vw, 1.5rem); font-weight: 700; }
+.phone-banner:focus-visible { outline: 3px solid #b5a4ee; outline-offset: -4px; }
+@media (max-width: 991px) {
+  .phone-banner__copy { top: 23%; width: 46%; }
+  h2 { font-size: 4.5vw; }
+  .phone-banner__cta { margin-top: .75rem; }
+}
+@media (max-width: 575px) {
+  .phone-banner__copy { top: 19%; width: 48%; }
+  h2 { font-size: max(1rem, 5.5vw); line-height: 1.15; }
+  .phone-banner__cta { padding: 0; margin-top: .25rem; border: 0; border-radius: 0; text-decoration: underline; text-underline-offset: .2em; font-size: 1rem; }
+}
