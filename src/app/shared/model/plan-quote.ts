@@ -1,8 +1,9 @@
 import type { Plan } from './plans';
 
-export type AdditionalServiceId = 'router' | 'ai' | 'camera';
+export type AdditionalServiceId = 'router' | 'ai' | 'camera' | 'mesh';
 export type Portability = 'without' | 'with';
-export const AI_HUB_MONTHLY_CENTS = 3000;
+export const AI_HUB_MONTHLY_CENTS = 5000;
+export const MESH_ROUTER_MONTHLY_CENTS = 5000;
 
 export const additionalServices: {
   id: AdditionalServiceId; label: string; standardCents: number; premiumCents: number;
@@ -10,6 +11,7 @@ export const additionalServices: {
   { id: 'router', label: 'Roteador extra', standardCents: 2500, premiumCents: 2000 },
   { id: 'ai', label: 'HUB de IA', standardCents: AI_HUB_MONTHLY_CENTS, premiumCents: AI_HUB_MONTHLY_CENTS },
   { id: 'camera', label: 'Câmera Wi-Fi', standardCents: 2500, premiumCents: 2000 },
+  { id: 'mesh', label: 'Roteador Mesh adicional', standardCents: MESH_ROUTER_MONTHLY_CENTS, premiumCents: MESH_ROUTER_MONTHLY_CENTS },
 ];
 
 // Tariffs are used only for calculation, never rendered as individual prices.
@@ -37,7 +39,7 @@ export interface PlanQuote {
 
 export function createPlanConfiguration(): PlanConfiguration {
   return {
-    additionalQuantities: { router: 0, ai: 0, camera: 0 }, portability: 'without',
+    additionalQuantities: { router: 0, ai: 0, camera: 0, mesh: 0 }, portability: 'without',
     mobileQuantities: Object.fromEntries(mobilePlans.map(plan => [plan.id, 0])),
   };
 }

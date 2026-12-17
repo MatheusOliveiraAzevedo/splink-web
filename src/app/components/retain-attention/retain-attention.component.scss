@@ -33,6 +33,10 @@
     box-shadow: 0 6px 18px rgba(0, 0, 0, .2);
 }
 
+@media (min-width: 992px) {
+    .service-card { flex-basis: calc(50% - 1.5rem); }
+}
+
 .service-card__title {
     font-size: 1.6rem;
     font-weight: 700;

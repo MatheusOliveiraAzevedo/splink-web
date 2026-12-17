@@ -86,10 +86,12 @@ describe('CarouselPlansComponent', () => {
     quantity('extra-500-router', '2');
     quantity('extra-500-ai', '1');
     quantity('extra-500-camera', '1');
-    expect(component.totalPrice(component.plans[2])).toBe(224.9);
+    quantity('extra-500-mesh', '1');
+    expect(component.totalPrice(component.plans[2])).toBe(294.9);
     expect(summary().textContent).toContain('2 × Roteador extra');
     expect(summary().textContent).toContain('1 × HUB de IA');
     expect(summary().textContent).toContain('1 × Câmera Wi-Fi');
+    expect(summary().textContent).toContain('1 × Roteador Mesh adicional');
     quantity('extra-500-router', '0');
     expect(summary().textContent).not.toContain('Roteador extra');
     quantity('extra-500-router', '2');
@@ -97,14 +99,15 @@ describe('CarouselPlansComponent', () => {
     quantity('extra-750-router', '2');
     quantity('extra-750-ai', '1');
     quantity('extra-750-camera', '1');
-    expect(component.totalPrice(component.plans[3])).toBe(235);
-    expect(component.totalPrice(component.plans[2])).toBe(224.9);
+    expect(component.totalPrice(component.plans[3])).toBe(255);
+    expect(component.totalPrice(component.plans[2])).toBe(294.9);
     fixture.nativeElement.querySelector('[data-plan-id="500"] .configurator__reset').click();
     fixture.detectChanges();
     expect(component.totalPrice(component.plans[2])).toBe(119.9);
     expect(summary()).toBeNull();
     expect(component.selectedOptions['500']).toBe('ia');
-    expect(component.totalPrice(component.plans[3])).toBe(235);
+    expect(component.configurations['500'].additionalQuantities.mesh).toBe(0);
+    expect(component.totalPrice(component.plans[3])).toBe(255);
   });
 
   it('combines any allowance quantities and updates line counts, the card and WhatsApp', () => {
@@ -186,13 +189,13 @@ describe('CarouselPlansComponent', () => {
       input.dispatchEvent(new Event('input'));
     }
     fixture.detectChanges();
-    expect(component.totalPrice(component.plans[2])).toBe(224.9);
+    expect(component.totalPrice(component.plans[2])).toBe(244.9);
     const plus = fixture.nativeElement.querySelector('app-quantity-selector:has(#extra-500-router) button:last-child');
     plus.click();
     plus.click();
     fixture.detectChanges();
     expect(component.configurations['500'].additionalQuantities.router).toBe(4);
-    expect(component.totalPrice(component.plans[2])).toBe(274.9);
+    expect(component.totalPrice(component.plans[2])).toBe(294.9);
   });
 
   it('opens a nonmodal dropdown and preserves the quote when closing and reopening it', () => {

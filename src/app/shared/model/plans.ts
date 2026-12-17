@@ -1,5 +1,5 @@
 import type { WhatsAppPosition } from '../generalutils';
-import { AI_HUB_MONTHLY_CENTS, formatMonthlyPrice } from './plan-quote';
+import { AI_HUB_MONTHLY_CENTS, MESH_ROUTER_MONTHLY_CENTS, formatMonthlyPrice } from './plan-quote';
 
 /**
  * Fonte única dos planos exibidos no site.
@@ -112,6 +112,13 @@ export const serviceCards: ServiceCard[] = [
     position: 'wifi_6',
     highlight: 'maior velocidade e capacidade',
     text: `Conecte seus dispositivos com a tecnologia Wi-Fi 6. ${includedInAllPlans.equipment}.`,
+  },
+  {
+    icon: 'bi-router-fill',
+    title: 'Roteador Mesh',
+    position: 'mesh',
+    highlight: 'amplie a cobertura Wi-Fi',
+    text: `Amplie a cobertura Wi-Fi da sua casa com um roteador Mesh adicional por ${formatMonthlyPrice(MESH_ROUTER_MONTHLY_CENTS)} a mais na sua fatura mensal, por unidade. Disponível em qualquer plano.`,
   },
   {
     icon: 'bi-stars',

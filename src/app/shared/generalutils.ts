@@ -1,9 +1,9 @@
 import { links } from './model/links';
 import { hasMarketingConsent } from './services/cookie-consent.service';
-import { AI_HUB_MONTHLY_CENTS, formatMonthlyPrice } from './model/plan-quote';
+import { AI_HUB_MONTHLY_CENTS, MESH_ROUTER_MONTHLY_CENTS, formatMonthlyPrice } from './model/plan-quote';
 
 export type WhatsAppPosition = 'hero' | 'plans' | 'floating' | 'footer' | 'about'
-    | 'watch_tv' | 'wifi_6' | 'ai_hub' | 'coverage_form';
+    | 'watch_tv' | 'wifi_6' | 'ai_hub' | 'mesh' | 'coverage_form';
 export type ContactIntent = 'coverage' | 'expansion';
 export interface WhatsAppContext {
     position: WhatsAppPosition;
@@ -15,7 +15,7 @@ type TrackingWindow = Window & { dataLayer?: unknown[] };
 const positionLabels: Record<WhatsAppPosition, string> = {
     hero: 'banner principal', plans: 'seção de planos', floating: 'botão flutuante',
     footer: 'rodapé', about: 'quem somos', watch_tv: 'Watch TV', wifi_6: 'Wi-Fi 6',
-    ai_hub: 'HUB de IAs', coverage_form: 'formulário de cobertura',
+    ai_hub: 'HUB de IAs', mesh: 'Roteador Mesh', coverage_form: 'formulário de cobertura',
 };
 
 export class GeneralUtils {
@@ -59,6 +59,8 @@ export class GeneralUtils {
                 : `Olá! Vim pelo site e tenho interesse no ${context.plan.name === 'Plano Empresarial' ? 'plano empresarial' : `plano de ${context.plan.name}`}. Quero consultar a cobertura.`
             : context.position === 'ai_hub'
                 ? `Olá! Vim pelo site e quero adicionar uma licença do HUB de IAs ao meu plano por ${formatMonthlyPrice(AI_HUB_MONTHLY_CENTS)} a mais na fatura mensal.`
+            : context.position === 'mesh'
+                ? `Olá! Vim pelo site e quero adicionar um roteador Mesh ao meu plano por ${formatMonthlyPrice(MESH_ROUTER_MONTHLY_CENTS)} a mais na fatura mensal, por unidade.`
             : context.position === 'watch_tv' || context.position === 'wifi_6'
                 ? `Olá! Vim pelo site e quero conhecer os planos com ${positionLabels[context.position]}. Quero consultar a cobertura.`
                 : 'Olá! Vim pelo site e quero consultar a cobertura e conhecer os planos.';

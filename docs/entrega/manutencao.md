@@ -27,14 +27,18 @@ Revise também as mensagens de WhatsApp se mudar o nome do plano.
 
 Atualização de 11/12/2026: o pacote fixo `500-telefonia` de R$ 177,40 foi retirado.
 Os quatro planos residenciais agora permitem montar um orçamento com quantidades
-independentes de roteador extra, HUB de IA e câmera Wi-Fi. Os benefícios inclusos
+independentes de roteador extra, HUB de IA, câmera Wi-Fi e roteador Mesh adicional. Os benefícios inclusos
 permanecem no preço-base; as quantidades representam unidades adicionais.
 
 Fonte dos adicionais, franquias móveis e cálculo: `src/app/shared/model/plan-quote.ts`.
 Os valores são armazenados em centavos para somar mensalidades sem arredondamento
 intermediário. O 750 Mbps usa R$ 20,00 por roteador/câmera; os demais usam R$ 25,00.
-O HUB de IA adicional custa R$ 30,00 por licença em todos os planos, inclusive
+O HUB de IA adicional custa R$ 50,00 por licença em todos os planos, inclusive
 na chamada da seção de benefícios e na mensagem de WhatsApp correspondente.
+Atualização de 17/12/2026: o roteador Mesh adicional custa R$ 50,00 mensais por
+unidade em todos os planos. Ele tem contador próprio, separado do roteador extra
+comum, e aparece no resumo do card e no orçamento do WhatsApp. Os valores de IA
+e Mesh são definidos por `AI_HUB_MONTHLY_CENTS` e `MESH_ROUTER_MONTHLY_CENTS`.
 
 Os cards têm a mesma altura. O botão “Adicionais e telefonia” abre um dropdown
 compacto junto ao botão, sem expandir o card nem bloquear a página. As quantidades começam zeradas;

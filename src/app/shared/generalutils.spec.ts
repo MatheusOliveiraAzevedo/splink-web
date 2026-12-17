@@ -43,8 +43,15 @@ describe('WhatsApp and tracking', () => {
 
   it('uses the current IA license price for standalone contact', () => {
     const message = new URL(utils.criarLinkWhatsApp({ position: 'ai_hub' })).searchParams.get('text')!;
-    expect(message).toContain('R$ 30,00');
-    expect(message).not.toContain('29,90');
+    expect(message).toContain('R$ 50,00');
+    expect(message).not.toContain('30,00');
+  });
+
+  it('identifies the Mesh service and its monthly unit price in standalone contact', () => {
+    const message = new URL(utils.criarLinkWhatsApp({ position: 'mesh' })).searchParams.get('text')!;
+    expect(message).toContain('roteador Mesh');
+    expect(message).toContain('R$ 50,00 a mais na fatura mensal, por unidade');
+    expect(message).toContain('Origem no site: Roteador Mesh.');
   });
 
   it('clears plan context on the next generic click', () => {

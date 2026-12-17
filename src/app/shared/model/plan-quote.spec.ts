@@ -16,9 +16,9 @@ describe('Plan quotes', () => {
 
   it('applies the 750 Mbps discount per extra unit without charging included benefits', () => {
     const configuration = createPlanConfiguration();
-    configuration.additionalQuantities = { router: 2, ai: 1, camera: 1 };
-    expect(calculatePlanQuote(base, configuration).totalCents).toBe(22490);
-    expect(calculatePlanQuote(premium, configuration).totalCents).toBe(23500);
+    configuration.additionalQuantities = { router: 2, ai: 1, camera: 1, mesh: 2 };
+    expect(calculatePlanQuote(base, configuration).totalCents).toBe(34490);
+    expect(calculatePlanQuote(premium, configuration).totalCents).toBe(35500);
     expect(calculatePlanQuote(premium, createPlanConfiguration()).totalCents).toBe(14500);
   });
 
@@ -86,14 +86,15 @@ describe('Plan quotes', () => {
 
   it('sends every selected mobile allowance without individual prices', () => {
     const configuration = { ...createPlanConfiguration(), mobileQuantities: { 'mobile-2': 1, 'mobile-3': 1 } };
-    configuration.additionalQuantities = { router: 2, ai: 1, camera: 1 };
+    configuration.additionalQuantities = { router: 2, ai: 1, camera: 1, mesh: 1 };
     const message = quoteWhatsAppMessage('500 Mega (IA — HUB de 6 IAs)', calculatePlanQuote(base, configuration));
     expect(message).toContain('500 Mega (IA — HUB de 6 IAs)');
     expect(message).toContain('2 × Roteador extra');
+    expect(message).toContain('1 × Roteador Mesh adicional');
     expect(message).toContain('Telefonia móvel: 2 linhas no total.');
     expect(message).toContain('1 linha de 5 GB, sem portabilidade');
     expect(message).toContain('1 linha de 10 GB, sem portabilidade');
-    expect(message).toContain('Total mensal estimado: R$ 333,90');
+    expect(message).toContain('Total mensal estimado: R$ 403,90');
     expect(message).not.toContain('51,50');
     expect(message).not.toContain('57,50');
   });
